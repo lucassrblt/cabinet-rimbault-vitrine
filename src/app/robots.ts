@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: { userAgent: "*", allow: "/" },
+    // Les sites en préparation (`/v/…`) restent hors index.
+    rules: { userAgent: "*", allow: "/", disallow: "/v/" },
     sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

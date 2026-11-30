@@ -7,16 +7,16 @@ import { hoursLine } from "@/components/layout/typo";
 import { agency, commitments } from "@/lib/agency";
 import { getGoogleReviews } from "@/lib/reviews/google";
 import { pageMetadata } from "@/lib/seo/metadata";
-import a from "@/variantes/galerie/accueil.module.css";
-import s from "@/variantes/galerie/base.module.css";
-import { Cartel, Photo } from "@/variantes/galerie/Cartel";
 import {
   enLettres,
   ficheHref,
   listViews,
   moisCourant,
   photoAccrochage,
-} from "@/variantes/galerie/data";
+} from "@/socle/donnees";
+import a from "@/variantes/galerie/accueil.module.css";
+import s from "@/variantes/galerie/base.module.css";
+import { Cartel, Photo } from "@/variantes/galerie/Cartel";
 
 // Accueil de la Galerie, composé comme le parcours d'une galerie :
 // 1. l'agence d'abord : texte d'entrée et devanture accrochée avec son cartel

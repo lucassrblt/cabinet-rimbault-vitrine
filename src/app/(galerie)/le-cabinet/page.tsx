@@ -4,9 +4,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { agency } from "@/lib/agency";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { avisGoogle } from "@/socle/donnees";
 import s from "@/variantes/galerie/base.module.css";
 import c from "@/variantes/galerie/cabinet.module.css";
-import { avisGoogle } from "@/variantes/galerie/data";
 import { Note } from "@/variantes/galerie/Note";
 
 // Le cabinet : le seul mur grenat du site. La devanture en vraie couleur dans

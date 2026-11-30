@@ -18,8 +18,8 @@ import {
 } from "@/lib/property/view";
 import { realEstateListingJsonLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { listViews, photosFiche, serifSpaces } from "@/socle/donnees";
 import s from "@/variantes/galerie/base.module.css";
-import { listViews, photosFiche, serifSpaces } from "@/variantes/galerie/data";
 import { Energie } from "@/variantes/galerie/Energie";
 import f from "@/variantes/galerie/fiche.module.css";
 import { Galerie } from "@/variantes/galerie/Galerie";

@@ -4,10 +4,6 @@ import type { CSSProperties } from "react";
 import { formatSurface } from "@/lib/property/format";
 import type { PropertyView } from "@/lib/property/view";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { accrocher, type Forme } from "@/variantes/galerie/accrochage";
-import s from "@/variantes/galerie/base.module.css";
-import b from "@/variantes/galerie/biens.module.css";
-import { Cartel, Photo } from "@/variantes/galerie/Cartel";
 import {
   ficheHref,
   listViews,
@@ -20,7 +16,11 @@ import {
   serifSpaces,
   titreCartel,
   villesPhrase,
-} from "@/variantes/galerie/data";
+} from "@/socle/donnees";
+import { accrocher, type Forme } from "@/variantes/galerie/accrochage";
+import s from "@/variantes/galerie/base.module.css";
+import b from "@/variantes/galerie/biens.module.css";
+import { Cartel, Photo } from "@/variantes/galerie/Cartel";
 import { Revele } from "@/variantes/galerie/Revele";
 
 // Page Biens : la salle d'exposition. Les biens sont accrochés selon un motif

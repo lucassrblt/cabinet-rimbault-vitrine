@@ -8,23 +8,14 @@ import {
   toPropertyView,
 } from "@/lib/property/view";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { isObjet, OBJETS, type Objet } from "@/socle/contact/sujets";
+import { ficheHref, listViews, offreDe, serifSpaces } from "@/socle/donnees";
 import s from "@/variantes/galerie/base.module.css";
 import f from "@/variantes/galerie/contact/contact.module.css";
 import {
   type BienCite,
   FormulaireContact,
 } from "@/variantes/galerie/contact/FormulaireContact";
-import {
-  isObjet,
-  OBJETS,
-  type Objet,
-} from "@/variantes/galerie/contact/sujets";
-import {
-  ficheHref,
-  listViews,
-  offreDe,
-  serifSpaces,
-} from "@/variantes/galerie/data";
 
 // Contact : une seule salle. La phrase serif et le numéro en grand (le plus
 // simple est d’appeler), puis l’enseigne du cabinet dans son

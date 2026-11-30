@@ -4,22 +4,7 @@
    grenat peint un seul mur (le cabinet) et le pied de page, jamais les photos. */
 
 .site {
-  --mur: #faf7f2;
-  --creme: #f2e9dd;
-  --poudre: #f5ece7;
-  --grenat: #6e1a26;
-  --grenat-2: #56131e;
-  --encre: #2a1d1a;
-  --gris: #5f5350;
-  --filet: rgba(42, 29, 26, 0.13);
-  --sur-g: #f2e9dd;
-  --sur-g-2: #d6b9b1;
-  --filet-g: rgba(242, 233, 221, 0.22);
-  --sans: var(--galerie-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --serif: var(--galerie-serif), "Iowan Old Style", Georgia, serif;
-  --out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --io: cubic-bezier(0.65, 0, 0.35, 1);
-  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* couleurs, polices et courbes : src/socle/marque.css (communes aux trois sites) */
   --marge: clamp(24px, 7.5vw, 136px);
   --col-gap: 24px;
   /* grain de plâtre neutre : il est dans le mur, les photos passent dessus */

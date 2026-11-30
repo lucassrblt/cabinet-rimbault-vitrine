@@ -2,8 +2,8 @@
 // statut et exclusivité, « Voir le bien » ; dans la salle, sa place (« 2 / 5 »). Seules les valeurs connues sont écrites.
 import type { CSSProperties } from "react";
 import { type PropertyView, referenceLabel } from "@/lib/property/view";
+import { mesuresCartel, serifSpaces, titreCartel } from "@/socle/donnees";
 import s from "./base.module.css";
-import { mesuresCartel, serifSpaces, titreCartel } from "./data";
 
 export function Cartel({
   view,

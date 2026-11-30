@@ -23,7 +23,7 @@ import {
   type Saisie,
   sujetApi,
   valider,
-} from "@/variantes/galerie/contact/sujets";
+} from "@/socle/contact/sujets";
 
 // Server Action du formulaire de contact de la Galerie. Même contrat que
 // `submitContact` de /contact (revalidation complète, anti-spam silencieux,

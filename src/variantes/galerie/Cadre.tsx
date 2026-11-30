@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
+import { listViews } from "@/socle/donnees";
+import { polices } from "@/socle/polices";
 import s from "./base.module.css";
 import { Defilement } from "./Defilement";
-import { listViews } from "./data";
-import { galerieFonts } from "./fonts";
 import { Mur } from "./Mur";
 import { Nav } from "./Nav";
 import { Pied } from "./Pied";
@@ -13,7 +13,7 @@ import { Pied } from "./Pied";
 export async function Cadre({ children }: { children: ReactNode }) {
   const views = await listViews();
   return (
-    <Mur className={`${galerieFonts} ${s.site}`}>
+    <Mur className={`${polices} ${s.site}`}>
       <Defilement />
       <Nav count={views?.length ?? null} />
       <main className={s.main}>{children}</main>
