@@ -1,0 +1,468 @@
+/* Pages du Registre : ouverture, bloc du cabinet, pages secondaires
+   (cabinet, contact, vendre, estimation, fiche). */
+
+/* ---------- Registre (accueil, /biens) ---------- */
+.registrePage {
+  padding-bottom: 72px;
+}
+
+/* Panneau ouvert (grand écran) : tout le registre se range à gauche. */
+@media (min-width: 1024px) {
+  .registrePage:has([data-ouvert]) > * {
+    padding-right: calc(min(60vw, 920px) + 32px);
+  }
+}
+
+.ouverture {
+  display: grid;
+  gap: 10px;
+  padding-block: clamp(28px, 4vw, 52px) clamp(24px, 3vw, 40px);
+}
+
+.h1 {
+  margin: 0;
+  max-width: 36ch;
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.12;
+}
+
+/* Grand écran : la mesure du titre est déjà celle qu'il aura panneau
+   ouvert (colonne gauche), pour qu'il ne se recompose jamais. */
+@media (min-width: 1024px) {
+  .h1 {
+    max-width: min(
+      36ch,
+      calc(min(100vw, 1440px) - 2 * var(--marge) - min(60vw, 920px) - 48px)
+    );
+  }
+}
+
+.liste {
+  min-width: 0;
+}
+
+.vide {
+  max-width: 60ch;
+  padding: 24px 0;
+  border-block: 1px solid var(--filet);
+  margin: 0;
+}
+
+.alerte {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: 28px;
+  border-top: 1px solid var(--filet);
+}
+
+.cabinet {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 28px clamp(20px, 3vw, 48px);
+  margin-top: clamp(48px, 6vw, 80px);
+  padding-top: 28px;
+  border-top: 1px solid var(--encre);
+}
+
+.cabinetCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cabinetCol h2,
+.cabinetCol h3 {
+  margin: 0 0 4px;
+}
+
+.cabinetCol p,
+.cabinetCol address {
+  margin: 0;
+  font-style: normal;
+  max-width: 40ch;
+}
+
+.heures {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.heures div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.heures dt {
+  color: var(--gris);
+}
+
+.heures dd {
+  margin: 0;
+}
+
+.note {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.note span {
+  font-size: 14px;
+  color: var(--gris);
+  margin-left: 2px;
+}
+
+.vendre {
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--filet);
+  color: var(--gris);
+}
+
+.vendre span {
+  color: var(--encre);
+  font-weight: 500;
+  margin-right: 6px;
+}
+
+@media (max-width: 899px) {
+  .cabinet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 519px) {
+  .cabinet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- En-tête des pages secondaires ---------- */
+.tetePage {
+  display: grid;
+  gap: 10px;
+  padding-block: clamp(36px, 5vw, 64px) clamp(28px, 3vw, 44px);
+  border-bottom: 1px solid var(--filet);
+}
+
+/* Surtitre en capitales (un <p>) ; le titre de la page (h1) est la phrase
+   serif qui suit. Seule l'estimation, sans phrase, garde le surtitre en h1. */
+.surtitre {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.phrase {
+  margin: 0;
+  max-width: 32ch;
+  text-wrap: balance;
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.12;
+}
+
+.page {
+  padding-bottom: 80px;
+}
+
+/* Lignes de faits (cabinet, vendre) : intitulé à gauche, valeur à droite. */
+.tableFaits {
+  margin: 0;
+}
+
+.tableFaits > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 2.4fr);
+  gap: 8px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+.tableFaits dt {
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.tableFaits dd {
+  margin: 0;
+}
+
+.tableFaits dd p {
+  margin: 0 0 4px;
+}
+
+@media (max-width: 519px) {
+  .tableFaits > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* ---------- Le cabinet ---------- */
+.cabinetPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 48px clamp(32px, 5vw, 80px);
+  align-items: start;
+  padding-top: 40px;
+}
+
+.devanture {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 10px;
+}
+
+.devanturePhoto {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: var(--creme);
+  overflow: hidden;
+}
+
+.devanturePhoto img {
+  object-fit: cover;
+}
+
+.legende {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.engagements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: e;
+}
+
+.engagements li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--filet);
+  counter-increment: e;
+}
+
+.engagements li::before {
+  content: counter(e, decimal-leading-zero);
+  grid-row: span 2;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--grenat);
+  font-variant-numeric: tabular-nums;
+}
+
+.engagements b {
+  font-weight: 500;
+}
+
+.engagements p {
+  margin: 0;
+  color: var(--gris);
+  max-width: 64ch;
+}
+
+.sousTitre {
+  margin: 48px 0 8px;
+}
+
+.actionsLigne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+
+@media (max-width: 899px) {
+  .cabinetPage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .devanture {
+    position: static;
+    order: -1;
+    max-width: 420px;
+  }
+}
+
+/* ---------- Contact ---------- */
+.contactPage {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.5fr);
+  gap: 48px clamp(32px, 6vw, 96px);
+  align-items: start;
+  padding-top: 40px;
+}
+
+/* Le formulaire va jusqu'au bord droit du contenu, comme le filet du titre. */
+.contactPage > form {
+  max-width: none;
+}
+
+.coordonnees {
+  position: sticky;
+  top: calc(var(--haut) + 24px);
+  display: grid;
+  gap: 28px;
+}
+
+.coordonnees section {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--filet);
+}
+
+.coordonnees h2 {
+  margin: 0 0 2px;
+}
+
+.coordonnees address {
+  font-style: normal;
+}
+
+.telGrand {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.1;
+  color: var(--grenat);
+  justify-self: start;
+}
+
+.telGrand:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 899px) {
+  .contactPage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coordonnees {
+    position: static;
+  }
+}
+
+/* ---------- Vendre ---------- */
+.deroule {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deroule li {
+  display: grid;
+  grid-template-columns: 56px minmax(140px, 1fr) minmax(0, 2.6fr);
+  gap: 4px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+.deroule .n {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--grenat);
+}
+
+.deroule b {
+  font-weight: 500;
+}
+
+.deroule p {
+  margin: 0;
+  color: var(--gris);
+  max-width: 64ch;
+}
+
+@media (max-width: 719px) {
+  .deroule li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .deroule p {
+    grid-column: 2;
+  }
+}
+
+/* « Notre estimation », sous le déroulé : même grille que lui (numéro,
+   intitulé, texte), pour que les textes partent de la même verticale. */
+.tableFaits.surDeroule > div {
+  grid-template-columns: 56px minmax(140px, 1fr) minmax(0, 2.6fr);
+  gap: 4px 24px;
+  padding: 16px 0;
+}
+
+.surDeroule dt {
+  grid-column: 2;
+  color: var(--encre);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.surDeroule dd {
+  grid-column: 3;
+  color: var(--gris);
+  max-width: 64ch;
+}
+
+@media (max-width: 719px) {
+  .tableFaits.surDeroule > div {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  .surDeroule dd {
+    grid-column: 2;
+  }
+}
+
+.blocTitre {
+  margin: 56px 0 14px;
+}
+
+/* ---------- Fiche (page) ---------- */
+.ficheHaut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 18px 22px;
+  font-size: 13px;
+}
+
+.ficheNav {
+  display: flex;
+  gap: 18px;
+  color: var(--gris);
+}
+
+.autres {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.autres h2 {
+  margin: 0 0 12px;
+}
+
+.introTunnel {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--gris);
+}

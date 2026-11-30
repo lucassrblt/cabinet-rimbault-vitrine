@@ -148,7 +148,7 @@
   min-height: 52px;
   padding: 0 16px;
   border: 1px solid var(--filet);
-  background: rgba(255, 255, 255, 0.45);
+  background: color-mix(in srgb, var(--mur) 60%, transparent);
   font-size: 16px;
   cursor: pointer;
   transition:
@@ -238,7 +238,7 @@
   padding: 0 14px;
   border: 1px solid var(--gris);
   border-radius: 0;
-  background: #fffdf9;
+  background: var(--mur);
   color: var(--encre);
   font: inherit;
   font-size: 16px;
@@ -289,7 +289,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--grenat);
-  background: #fffdf9;
+  background: var(--mur);
 }
 
 .suggestions[hidden] {
@@ -355,7 +355,7 @@
   height: 48px;
   padding: 0 16px;
   border: 1px solid var(--filet);
-  background: rgba(255, 255, 255, 0.45);
+  background: color-mix(in srgb, var(--mur) 60%, transparent);
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;

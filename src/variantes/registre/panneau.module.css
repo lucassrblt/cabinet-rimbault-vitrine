@@ -1,0 +1,154 @@
+/* Panneau de fiche : à droite sur 60 % de la largeur, sous l'en-tête du
+   site ; plein écran sous 1024 px. Un filet le sépare du registre, ni voile
+   ni ombre portée sur la liste. */
+
+.panneau {
+  position: fixed;
+  top: var(--haut);
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  width: min(60vw, 920px);
+  background: var(--mur);
+  border-left: 1px solid var(--filet);
+  animation: entre 0.45s var(--expo) backwards;
+}
+
+@keyframes entre {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau {
+    animation: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .panneau {
+    top: 0;
+    left: 0;
+    width: auto;
+    z-index: 50;
+    border-left: 0;
+  }
+}
+
+.defile {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  padding: 0 clamp(16px, 2.6vw, 40px);
+  background: var(--mur);
+  border-bottom: 1px solid var(--filet);
+  font-size: 13px;
+}
+
+.fermer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+  font: 500 13px / 1 var(--sans);
+  cursor: pointer;
+}
+
+.croix {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.croix::before,
+.croix::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.croix::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.fermer:hover {
+  color: var(--grenat);
+}
+
+.rang {
+  color: var(--gris);
+  padding-left: 16px;
+  border-left: 1px solid var(--filet);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--filet);
+  background: transparent;
+  color: var(--encre);
+  font: 400 12px / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.navBtn:hover {
+  border-color: var(--encre);
+}
+
+.navRef {
+  color: var(--gris);
+}
+
+@media (max-width: 419px) {
+  .navRef {
+    display: none;
+  }
+}
+
+.contenu {
+  padding-top: 24px;
+  animation: change 0.25s var(--out) backwards;
+}
+
+@keyframes change {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contenu {
+    animation: none;
+  }
+}

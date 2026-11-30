@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Le Registre : socle de l'habillage (mur, grille, en-tête, pied, liens,
+   boutons). Un index typographique, esprit catalogue raisonné : filets d'un
+   pixel, chiffres tabulaires, en-têtes de colonnes en petites capitales, ni
+   cartes ni ombres. Couleurs et polices : src/socle/marque.css, rien d'autre.
+   ========================================================================== */
+
+.site {
+  --marge: clamp(16px, 3.4vw, 48px);
+  --haut: 56px;
+  --barre-bas: 0px;
+
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mur);
+  color: var(--encre);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Barre de présentation des trois sites (démonstration seulement) : les
+   barres fixes du bas lui laissent sa place. */
+.site:has(+ nav[aria-label="Versions du site"]) {
+  --selecteur: 60px;
+}
+
+:where(.site) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--grenat);
+  outline-offset: 2px;
+}
+
+.site ::selection {
+  background: var(--poudre);
+  color: var(--grenat-2);
+}
+
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.w {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--marge);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Petites capitales des en-têtes de colonnes et des intitulés. */
+.cap {
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+/* Une phrase en Newsreader par section, au plus. */
+.serif {
+  font-family: var(--serif);
+  font-weight: 300;
+  letter-spacing: -0.005em;
+}
+
+/* ---------- Liens ---------- */
+.u {
+  color: var(--grenat);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-thickness 0.2s var(--out);
+}
+
+.u:hover,
+.u:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+/* Lien discret : encre, souligné au survol. */
+.l {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s var(--out);
+}
+
+.l:hover,
+.l:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--grenat);
+  background: var(--grenat);
+  color: var(--sur-g);
+  font: 500 13px / 1.2 var(--sans);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--out),
+    border-color 0.2s var(--out),
+    color 0.2s var(--out);
+}
+
+.btn:hover {
+  background: var(--grenat-2);
+  border-color: var(--grenat-2);
+}
+
+.site .btn:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Action secondaire : filet d'encre, jamais grenat. */
+.btnLigne {
+  composes: btn;
+  background: transparent;
+  border-color: var(--encre);
+  color: var(--encre);
+}
+
+.btnLigne:hover {
+  background: var(--creme);
+  border-color: var(--encre);
+}
+
+.btn[aria-disabled="true"],
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--mur);
+  border-bottom: 1px solid var(--filet);
+}
+
+.enteteIn {
+  height: var(--haut);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.marque {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.marque b {
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.marque span {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.menu {
+  display: flex;
+  gap: clamp(16px, 2vw, 28px);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.menu a {
+  color: var(--gris);
+  padding: 6px 0;
+  transition: color 0.2s var(--out);
+}
+
+.menu a:hover,
+.menu a[aria-current] {
+  color: var(--encre);
+}
+
+.menu a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+}
+
+.tel {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--encre);
+  padding-left: clamp(16px, 2vw, 28px);
+  border-left: 1px solid var(--filet);
+}
+
+.tel:hover {
+  color: var(--grenat);
+}
+
+@media (max-width: 719px) {
+  .site {
+    --haut: 48px;
+  }
+
+  .marque span {
+    display: none;
+  }
+
+  .enteteIn {
+    gap: 12px;
+  }
+
+  .tel {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
+    color: var(--grenat);
+  }
+
+  /* La navigation passe sur une deuxième ligne, sans menu à déplier. */
+  .menu {
+    order: 3;
+    margin: 0;
+    gap: 18px;
+  }
+
+  .enteteIn {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px 0;
+    row-gap: 2px;
+  }
+
+  .menu {
+    width: 100%;
+    padding-bottom: 6px;
+  }
+}
+
+/* ---------- Pied ---------- */
+.pied {
+  margin-top: auto;
+  background: var(--creme);
+  color: var(--encre);
+  font-size: 13px;
+}
+
+.piedIn {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+  padding-block: 48px 40px;
+}
+
+.piedCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.piedCol .cap {
+  margin-bottom: 8px;
+}
+
+.piedCol a {
+  align-self: flex-start;
+}
+
+.heures {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 14px;
+  margin: 0;
+}
+
+.heures dt {
+  color: var(--gris);
+}
+
+.heures dd {
+  margin: 0;
+}
+
+.legal {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--filet);
+  font-size: 12px;
+  color: var(--gris);
+}
+
+@media (max-width: 899px) {
+  .piedIn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 519px) {
+  .piedIn {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 36px calc(28px + var(--selecteur, 0px));
+  }
+}
+
+/* ---------- Apparition ---------- */
+@keyframes monte {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.apparait {
+  animation: monte 0.5s var(--out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apparait {
+    animation: none;
+  }
+}
+
+/* Lien d'évitement : visible au focus seulement. */
+.evitement:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  padding: 10px 14px;
+  clip-path: none;
+  background: var(--encre);
+  color: var(--mur);
+}
+
+/* Barre « Appeler · Visite » de la fiche (sous 1024 px) : le pied lui laisse
+   sa place. */
+@media (max-width: 1023px) {
+  .site:has([data-barre-bas]) .pied {
+    padding-bottom: calc(72px + var(--selecteur, 0px));
+  }
+}

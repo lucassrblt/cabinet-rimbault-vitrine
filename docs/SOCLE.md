@@ -21,10 +21,10 @@
 ## Ce qui est propre à chaque site
 
 - **Galerie** : routes `src/app/(galerie)/`, habillage `src/variantes/galerie/`.
-- **Registre** : routes `src/app/v/registre/`, habillage `src/variantes/registre/` (à créer).
-- **Vitrine** : routes `src/app/v/vitrine/`, habillage `src/variantes/vitrine/` (à créer).
+- **Registre** : routes `src/app/v/registre/`, habillage `src/variantes/registre/`.
+- **Vitrine** : routes `src/app/v/vitrine/`, habillage `src/variantes/vitrine/`.
 
-Pour l'instant, le Registre et la Vitrine affichent une page d'attente (`src/variantes/attente/`), avec leur parti pris et les biens lus par le socle.
+Chaque site a son analyse concurrentielle dans `docs/concurrence/<site>.md`. La Galerie et la Vitrine vérifient chacune leurs photos en ligne (requête HEAD) : à remonter dans le socle si le client garde l'une des deux.
 
 Les pages légales (honoraires, mentions, confidentialité) restent communes, à la racine.
 

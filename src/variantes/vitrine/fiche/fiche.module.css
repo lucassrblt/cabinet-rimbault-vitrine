@@ -1,0 +1,752 @@
+/* Fiche de la Vitrine : la première photo en grand avec son cartel, une
+   photo par écran, puis les informations et les mentions. */
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 1. Ouverture : la photo à fond perdu, le cartel à côté ----------
+   Même mise en page qu'un écran de l'accueil : huit colonnes sur douze pour
+   les photos, du bord gauche de la fenêtre, quatre pour le cartel. Le cartel
+   fait la hauteur du premier écran (l'en-tête et la barre ôtés), le fil en
+   haut, le bien ancré en bas ; il reste en place à côté des photos suivantes
+   (collant), puis part avec elles. */
+.vue {
+  --bord: max(var(--marge), calc((100vw - 1440px) / 2 + var(--marge)));
+  /* le premier écran : la fenêtre moins l'en-tête et la barre */
+  --ecran: calc(100svh - var(--entete) - var(--barre) - var(--demo));
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  align-items: start;
+}
+
+.cartel {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: var(--entete);
+  height: var(--ecran);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-width: 0;
+  padding: 16px var(--bord) 40px clamp(32px, 4vw, 64px);
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.fil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.filFin {
+  margin-left: auto;
+}
+
+.retour {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--encre);
+}
+
+.retour:hover {
+  color: var(--grenat);
+}
+
+.pas {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pas a,
+.inactif {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--encre);
+}
+
+.pas a:hover {
+  color: var(--grenat);
+}
+
+.inactif {
+  color: rgba(42, 29, 26, 0.3);
+}
+
+.compte {
+  padding-inline: 6px;
+  font-size: 12px;
+}
+
+.compte b {
+  font-weight: 500;
+  color: var(--encre);
+}
+
+.info {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.info > p {
+  margin: 0;
+}
+
+.marque {
+  margin-left: 14px;
+  color: var(--encre);
+}
+
+.titre {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--encre);
+  text-wrap: balance;
+}
+
+.lieu {
+  font-size: 13px;
+}
+
+.info > .prix {
+  margin-top: 6px;
+}
+
+.prix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(34px, 3.3vw, 46px);
+  line-height: 1.05;
+  color: var(--encre);
+}
+
+.prix small {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.honoraires {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.specs {
+  width: 100%;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.specs > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 7px;
+  border-top: 1px solid var(--filet);
+}
+
+.specs > div:last-child {
+  border-bottom: 1px solid var(--filet);
+}
+
+.specs dt {
+  color: var(--gris);
+}
+
+.specs dd {
+  margin: 0;
+  color: var(--encre);
+}
+
+.dpe {
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ouvert {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.liensSec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.planchePlus {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+/* ---------- 2. Les photos, en grand, l'une sous l'autre ----------
+   La première remplit le premier écran (contain sur le mur : jamais
+   recadrée), sa légende au-dessus de la barre. Les suivantes à leurs
+   proportions, à la même largeur au plus, au plus la hauteur de la fenêtre
+   moins la barre ; la légende « 2 / 4 » dessous, à gauche. */
+.photos {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: start;
+  gap: clamp(64px, 8vw, 120px);
+  padding-bottom: clamp(64px, 8vw, 120px);
+}
+
+.photoEcran {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 100%;
+  scroll-margin-top: 24px;
+  --photo-h: calc(var(--ecran) - 32px);
+}
+
+.naturelle {
+  background: transparent;
+}
+
+/* Toutes les photos dans le même cadre : huit colonnes de large au plus, la
+   hauteur du premier écran moins la légende au plus. Deux photos de mêmes
+   proportions ont donc la même largeur, et la figure épouse la photo : la
+   légende se cale sur son bord droit, quelle que soit la photo. */
+.naturelle img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--photo-h);
+  object-fit: contain;
+}
+
+/* La première : la hauteur du premier écran, réservée avant le chargement
+   (pas de saut de mise en page). */
+.photoUne {
+  height: var(--ecran);
+  min-height: 420px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  scroll-margin-top: var(--entete);
+}
+
+.photoUne .naturelle {
+  min-height: 0;
+}
+
+.photoUne .naturelle img {
+  height: var(--photo-h);
+  min-height: 388px;
+}
+
+.legende {
+  margin: 0;
+  justify-self: end;
+}
+
+.photoUne .legende {
+  padding-bottom: 4px;
+}
+
+/* Fiche sans photo : un état voulu, pas un cadre vide. */
+.sansCadre {
+  width: 100%;
+}
+
+.sansPhoto {
+  height: var(--ecran);
+  min-height: 420px;
+}
+
+/* Téléphone tourné : la première photo prend l'écran au-dessus de la barre
+   (l'en-tête part avec la page). */
+@media (max-height: 500px) and (min-width: 760px) {
+  .vue {
+    --ecran: calc(100svh - var(--barre) - var(--demo));
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .cartel {
+    top: 0;
+    min-height: 0;
+    gap: 12px;
+    padding-block: 12px 16px;
+  }
+
+  .pas {
+    display: none;
+  }
+
+  .info {
+    gap: 4px;
+  }
+
+  .info > .prix {
+    font-size: 30px;
+  }
+
+  .photoUne,
+  .sansPhoto,
+  .photoUne .naturelle img {
+    min-height: 0;
+  }
+}
+
+/* ---------- 3. Informations ---------- */
+.infos {
+  padding-block: 96px 64px;
+  border-top: 1px solid var(--filet);
+}
+
+.infosGrille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  column-gap: clamp(32px, 4.5vw, 72px);
+  row-gap: 48px;
+}
+
+.rubrique {
+  margin: 0 0 18px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.texte {
+  max-width: 66ch;
+}
+
+.texte p {
+  margin: 0 0 1em;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.colonne {
+  display: grid;
+  align-content: start;
+  gap: 40px;
+}
+
+.colonne .specs {
+  margin-top: 0;
+}
+
+.ligneInfo {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.colonne a {
+  font-size: 13px;
+}
+
+/* Énergie : échelle officielle 2021 */
+.energie {
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--filet);
+  scroll-margin-top: 24px;
+}
+
+.echelles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(32px, 4.5vw, 72px);
+  max-width: 900px;
+}
+
+.echelle {
+  margin: 0;
+}
+
+.echelleT {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--encre);
+}
+
+.rang {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 24px;
+  margin-bottom: 3px;
+}
+
+.barreE {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding-left: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  /* lettres en encre (4,6 à 14:1 sur ces aplats) ; en --mur sur les trois
+     aplats sombres (DPE G 4,8:1, GES G 6:1, GES F 4:1, le mieux que permet
+     la palette ; la classe est aussi écrite en clair à côté de la barre) */
+  color: var(--encre);
+}
+
+.rang[data-act] {
+  height: 32px;
+}
+
+.rang[data-act] .barreE {
+  height: 30px;
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
+  font-size: 14px;
+}
+
+.valeur {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--encre);
+}
+
+.barreE[data-k="dpe1"] {
+  background: #009c6d;
+}
+.barreE[data-k="dpe2"] {
+  background: #52b153;
+}
+.barreE[data-k="dpe3"] {
+  background: #78bd76;
+}
+.barreE[data-k="dpe4"] {
+  background: #f4e70f;
+}
+.barreE[data-k="dpe5"] {
+  background: #f0b50f;
+}
+.barreE[data-k="dpe6"] {
+  background: #eb8235;
+}
+.barreE[data-k="dpe7"] {
+  background: #d7221f;
+}
+.barreE[data-k="ges1"] {
+  background: #f6edfd;
+}
+.barreE[data-k="ges2"] {
+  background: #e4c7fb;
+}
+.barreE[data-k="ges3"] {
+  background: #d4a9f6;
+}
+.barreE[data-k="ges4"] {
+  background: #cb95f3;
+}
+.barreE[data-k="ges5"] {
+  background: #ba72ef;
+}
+.barreE[data-k="ges6"] {
+  background: #a74deb;
+}
+.barreE[data-k="ges7"] {
+  background: #8a19df;
+}
+
+.barreE[data-k="dpe7"],
+.barreE[data-k="ges6"],
+.barreE[data-k="ges7"] {
+  color: var(--mur);
+}
+
+.sansClasse {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.mention {
+  max-width: 80ch;
+  margin: 24px 0 0;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.visite {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--filet);
+}
+
+.visite .actions {
+  margin-top: 0;
+}
+
+/* ---------- 4. Contact ---------- */
+.contact {
+  padding-block: 80px;
+  background: var(--creme);
+}
+
+.contactGrille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  column-gap: clamp(32px, 4.5vw, 72px);
+  row-gap: 28px;
+  align-items: end;
+}
+
+.contactT {
+  max-width: 24ch;
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.2;
+}
+
+.contactActions {
+  display: grid;
+  gap: 16px;
+}
+
+.contactActions .actions {
+  margin-top: 0;
+}
+
+.partager {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.etat {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+/* ---------- 5. Aussi en vitrine ---------- */
+.autres {
+  padding-block: 72px 96px;
+}
+
+.autresListe {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.autre {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.autrePhoto {
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+}
+
+.autreSans > :first-child {
+  font-size: clamp(28px, 3vw, 40px);
+}
+
+.autreTitre {
+  color: var(--encre);
+}
+
+.autre:hover .autreSans > :first-child {
+  font-size: clamp(28px, 3vw, 40px);
+}
+
+.autreTitre {
+  color: var(--grenat);
+}
+
+.autrePrix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 21px;
+  color: var(--encre);
+}
+
+/* ---------- Planche (panneau) ---------- */
+.planche {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vignette {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: 400 12px / 1.4 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vignettePhoto {
+  aspect-ratio: 4 / 3;
+}
+
+.vignette:hover span {
+  color: var(--encre);
+}
+
+.erreur {
+  padding-block: 120px;
+}
+
+.erreur h1 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 28px;
+}
+
+/* ---------- Tablette ---------- */
+@media (max-width: 1023px) {
+  .autresListe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 759px) {
+  /* Une colonne : le fil, la première photo de bord à bord, le cartel
+     dessous, puis les autres photos. */
+  .vue {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cartel,
+  .photos {
+    display: contents;
+  }
+
+  .fil {
+    order: 1;
+    gap: 4px 12px;
+    padding: 2px var(--marge) 10px;
+  }
+
+  .photoUne,
+  .sansCadre {
+    order: 2;
+  }
+
+  .info {
+    order: 3;
+    gap: 6px;
+    padding: 14px var(--marge) 40px;
+  }
+
+  .photoEcran:not(.photoUne) {
+    order: 4;
+    margin-bottom: 28px;
+  }
+
+  .photoEcran {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .photoUne {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: auto auto;
+  }
+
+  .naturelle,
+  .naturelle img,
+  .photoUne .naturelle,
+  .photoUne .naturelle img {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .sansPhoto {
+    height: auto;
+    min-height: 60vw;
+  }
+
+  .legende {
+    justify-self: start;
+    padding-inline: var(--marge);
+  }
+
+  .info > .prix {
+    font-size: 34px;
+  }
+
+  .infos {
+    padding-block: 56px 40px;
+  }
+
+  .infosGrille,
+  .contactGrille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .echelles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact {
+    padding-block: 56px;
+  }
+
+  .planche {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .autresListe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+}
+
+/* « 1er » : l'exposant sans décaler l'interligne */
+.exposant {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: 0.42em;
+}

@@ -1,0 +1,728 @@
+/* ==========================================================================
+   La Vitrine : un bien par écran. Chaque écran fait la hauteur de la fenêtre
+   (min-height, jamais une hauteur figée : rien ne déborde en paysage ou en
+   texte agrandi) ; l'aimantation est douce (`proximity`). La photo est à
+   fond perdu : huit colonnes sur douze, du bord gauche de la fenêtre, toute
+   la hauteur que laissent l'en-tête et la barre. Le cartel court tient les
+   quatre colonnes restantes, ancré en bas, comme le cartel à côté d'une
+   œuvre. Rien n'est posé sur les photos.
+   ========================================================================== */
+
+.vitrine {
+  display: flex;
+  flex-direction: column;
+  /* bord droit du cartel : la gouttière, alignée sur la grille de 1440 px */
+  --bord: max(var(--marge), calc((100vw - 1440px) / 2 + var(--marge)));
+  /* hauteur de la photo : l'écran moins la barre (et l'en-tête au premier) */
+  --haut: calc(100svh - var(--barre) - var(--demo));
+}
+
+.ecran {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  scroll-snap-align: start;
+  /* place de la barre fixe : le cartel ne passe jamais dessous */
+  padding-bottom: calc(var(--barre) + var(--demo));
+}
+
+/* Le premier écran partage la fenêtre avec l'en-tête. */
+.premier {
+  min-height: calc(100svh - var(--entete));
+  --haut: calc(100svh - var(--entete) - var(--barre) - var(--demo));
+  /* l'aimant du premier écran garde l'en-tête visible */
+  scroll-margin-top: var(--entete);
+}
+
+.grille {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  min-height: 0;
+}
+
+.cadre {
+  position: relative;
+  display: block;
+  height: var(--haut);
+  min-height: 420px;
+}
+
+.grande {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Cartel ---------- */
+.cartel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-width: 0;
+  padding: 24px var(--bord) 40px clamp(32px, 4vw, 64px);
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.cartelBas {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.cartelBas > p {
+  margin: 0;
+}
+
+/* Fondu d'apparition du cartel, une fois, quand l'écran arrive (marqué
+   `data-vu` par la barre). Rien n'est jamais caché d'avance : sans
+   JavaScript, ou pour une capture, tout est visible. */
+.vitrine[data-anim] .ecran[data-vu]:not(.premier) .cartelBas {
+  animation: cartel 0.5s var(--out) 0.1s both;
+}
+
+@keyframes cartel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ouverture {
+  display: grid;
+  gap: 4px;
+}
+
+/* Le h1 est un surtitre de vitrine (petites capitales espacées) : il ne
+   passe pas pour le titre du bien, juste en dessous. */
+.h1 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+
+.insecable {
+  white-space: nowrap;
+}
+
+.h1Sous {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.marque {
+  margin-left: 14px;
+  color: var(--encre);
+}
+
+.type {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--encre);
+}
+
+.type a:hover {
+  color: var(--grenat);
+}
+
+.mesures {
+  font-size: 13px;
+}
+
+.cartelBas > .prix {
+  margin-top: 6px;
+}
+
+.prix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(34px, 3.3vw, 46px);
+  line-height: 1.05;
+  color: var(--encre);
+  font-variant-numeric: lining-nums;
+}
+
+.cartelBas > .phrase {
+  margin-top: 8px;
+}
+
+.phrase {
+  max-width: 34ch;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--gris);
+  text-wrap: pretty;
+}
+
+.cartelBas > .suite {
+  margin-top: 14px;
+}
+
+.suite {
+  font-size: 13px;
+}
+
+.suite a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- Le prochain bien : une bande basse, sans cadre ---------- */
+/* Environ 40 % de l'écran : pas un écran plein de vide entre les biens et
+   le cabinet. Un filet, à la place de la photo, du bord de la grille à la
+   colonne du cartel ; le texte reste dans la colonne du cartel. */
+.bande {
+  min-height: 40svh;
+  padding-bottom: 0;
+}
+
+.bande .cartel {
+  padding-block: clamp(40px, 6vh, 72px);
+}
+
+.filetLibre {
+  align-self: center;
+  margin-left: var(--bord);
+  border-top: 1px solid var(--filet);
+}
+
+/* Écran sans bien (vitrine vide) : une place libre. */
+.vide {
+  height: var(--haut);
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--filet);
+  background: var(--creme);
+}
+
+.vide span {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(64px, 9vw, 140px);
+  line-height: 1;
+  color: var(--mur);
+}
+
+.phraseGrande {
+  margin: 4px 0 0;
+  max-width: 22ch;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.2;
+  color: var(--encre);
+  text-wrap: balance;
+}
+
+/* Titre de l'écran du cabinet : une colonne large, des lignes équilibrées. */
+.phraseCabinet {
+  max-width: 30ch;
+}
+
+.texte {
+  max-width: 40ch;
+  font-size: 15px;
+  color: var(--gris);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+/* ---------- Le cabinet, en un écran ---------- */
+/* Hauteur de son contenu, même marge en haut et en bas : le cabinet n'est
+   pas un bien, il n'a pas à remplir l'écran. */
+.cabinet {
+  min-height: 0;
+  padding-block: clamp(56px, 8vw, 112px);
+  background: var(--creme);
+}
+
+.cabinetGrille {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+  column-gap: clamp(32px, 6vw, 112px);
+  align-items: start;
+}
+
+.devanture {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.devanturePhoto {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+}
+
+.cabinetTexte {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.cabinetTexte > h2 {
+  margin: 0;
+}
+
+.faits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: start;
+  gap: 24px clamp(24px, 3.5vw, 56px);
+  width: 100%;
+  margin: 24px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--filet);
+  font-size: 13px;
+}
+
+.faits dt {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.faits dd {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.fait {
+  color: var(--encre);
+  font-style: normal;
+}
+
+.horaires {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--encre);
+  white-space: nowrap;
+}
+
+.horaires span {
+  display: inline-block;
+  min-width: 8.5em;
+  color: var(--gris);
+}
+
+.telGrand {
+  font-size: 19px;
+  color: var(--encre);
+  white-space: nowrap;
+}
+
+.telGrand:hover {
+  color: var(--grenat);
+}
+
+.ouvert {
+  max-width: 22ch;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.avis {
+  max-width: 60ch;
+  margin: 16px 0 0;
+  color: var(--gris);
+}
+
+.avis blockquote {
+  margin: 0;
+}
+
+.avis p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--encre);
+}
+
+.avis figcaption {
+  font-size: 12px;
+}
+
+.liensCabinet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 1099px) {
+  .faits {
+    grid-template-columns: repeat(2, minmax(0, auto));
+  }
+}
+
+/* ---------- La barre de contact ---------- */
+.barre {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-bottom: calc(var(--demo) + env(safe-area-inset-bottom));
+  background: var(--mur);
+  border-top: 1px solid var(--filet);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.28s var(--out),
+    visibility 0s linear 0.28s;
+}
+
+.barre[data-visible] {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.28s var(--out),
+    visibility 0s;
+}
+
+.barreIn {
+  height: var(--barre);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.barreNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--filet);
+  background: transparent;
+  color: var(--encre);
+  cursor: pointer;
+  transition: border-color 0.2s var(--out);
+}
+
+.fleche:hover:not(:disabled) {
+  border-color: var(--encre);
+}
+
+.fleche:disabled {
+  color: rgba(42, 29, 26, 0.3);
+  cursor: default;
+}
+
+.fleche svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.compteur {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--gris);
+  white-space: nowrap;
+}
+
+.compteur b {
+  font-weight: 500;
+  color: var(--encre);
+}
+
+.barreBien {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.barreTitre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--encre);
+}
+
+.barrePrix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 21px;
+  color: var(--encre);
+}
+
+.barreDpe {
+  font-size: 13px;
+}
+
+.barreActions {
+  display: flex;
+  gap: 8px;
+}
+
+.appelerCourt {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .barreTitre {
+    display: none;
+  }
+}
+
+/* ---------- Mobile et tablette en hauteur : la photo au-dessus ---------- */
+@media (max-width: 759px), (max-width: 1099px) and (max-aspect-ratio: 1 / 1) {
+  .ecran .grille {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* La photo prend ce que l'en-tête, le cartel et la barre laissent : au
+     moins 60 % de l'écran d'un téléphone. */
+  .cadre,
+  .vide {
+    flex: none;
+    min-height: 220px;
+    height: calc(var(--haut) - var(--reste, 150px));
+  }
+
+  .premier {
+    --reste: 182px;
+  }
+
+  /* Le cartel se défait : titre de la page au-dessus de la photo, le bien
+     dessous. */
+  .cartel {
+    display: contents;
+  }
+
+  .ouverture {
+    order: -1;
+    padding: 2px var(--marge) 12px;
+  }
+
+  .h1Sous {
+    display: none;
+  }
+
+  /* Cartel court : réf., type, mesures, puis le prix et le lien sur une
+     même ligne. */
+  .cartelBas {
+    order: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-top: 0;
+    padding: 14px var(--marge) 16px;
+  }
+
+  .cartelBas > * {
+    grid-column: 1 / -1;
+  }
+
+  .cartelBas > .prix {
+    grid-column: 1;
+    margin-top: 4px;
+    font-size: 30px;
+  }
+
+  .cartelBas > .suite {
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .phrase {
+    display: none;
+  }
+
+  .vide span {
+    font-size: 96px;
+  }
+
+  .filetLibre {
+    display: none;
+  }
+
+  .bande .cartelBas {
+    padding-block: 40px 48px;
+  }
+
+  /* écrans « prochain bien » : le texte reprend sa place sous le cadre */
+  .cartelBas > .actions,
+  .cartelBas > .texte,
+  .cartelBas > .phraseGrande {
+    grid-column: 1 / -1;
+  }
+
+  .cabinetGrille {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+    align-items: start;
+  }
+
+  .devanture {
+    max-width: 200px;
+  }
+
+  .faits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 759px) {
+  /* barre : une seule ligne, les deux actions à portée de pouce ; la
+     référence et le prix sont déjà dans le cartel */
+  .barreIn {
+    gap: 8px;
+  }
+
+  .barreNav,
+  .barreBien {
+    display: none;
+  }
+
+  .barreActions {
+    flex: 1;
+  }
+
+  .barreActions > * {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .barreActions > .appeler {
+    flex: 0 0 auto;
+    padding-inline: 16px;
+  }
+
+  .barreActions > .demander {
+    flex: 1;
+  }
+
+  .appelerCourt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .appelerCourt svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .appelerLong {
+    display: none;
+  }
+}
+
+/* Écran bas (téléphone en paysage) : l'en-tête part avec la page, la barre
+   tient en 52 px (boutons de 40 px, le compteur seul) ; la photo prend tout
+   l'écran au-dessus de la barre. */
+@media (max-height: 500px) and (min-width: 760px) {
+  .premier {
+    min-height: 100svh;
+    --haut: calc(100svh - var(--barre) - var(--demo));
+    scroll-margin-top: 0;
+  }
+
+  .cadre,
+  .vide {
+    min-height: 0;
+  }
+
+  .cartel {
+    gap: 12px;
+    padding-block: 12px 16px;
+  }
+
+  /* le cartel tient dans la hauteur de la photo */
+  .h1Sous,
+  .phrase {
+    display: none;
+  }
+
+  .cartelBas {
+    gap: 4px;
+  }
+
+  .cartelBas > .prix {
+    font-size: 30px;
+  }
+
+  .cartelBas > .suite {
+    margin-top: 2px;
+  }
+
+  .barreActions > *,
+  .fleche {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .fleche {
+    width: 40px;
+  }
+
+  .barre[data-mode="accueil"] .barreBien {
+    display: none;
+  }
+
+  .barreActions {
+    margin-left: auto;
+  }
+}
+
+/* Très petit écran : les mesures passent sur deux lignes. */
+@media (max-width: 359px) {
+  .ecran {
+    --reste: 176px;
+  }
+
+  .premier {
+    --reste: 208px;
+  }
+}

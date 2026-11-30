@@ -129,10 +129,14 @@ export default function VendreGalerie() {
               </p>
             </>
           ) : (
-            <p>
-              {fr(HONORAIRES_NEUTRE)}{" "}
-              <span className={s.tbc}>[barème à fournir]</span>
-            </p>
+            <>
+              <p>{fr(HONORAIRES_NEUTRE)}</p>
+              <p>
+                <Link className={s.u} href="/honoraires">
+                  Consulter le barème des honoraires
+                </Link>
+              </p>
+            </>
           )}
         </div>
       </section>

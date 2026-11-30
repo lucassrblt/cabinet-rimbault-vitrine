@@ -1,0 +1,665 @@
+/* Fiche d'un bien : dans le panneau (une colonne) ou sur sa page (photos à
+   gauche, identité et contact collants à droite). */
+
+.fiche {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+
+/* ---------- Page ---------- */
+.fiche[data-mode="page"] {
+  padding-bottom: 64px;
+}
+
+@media (min-width: 1024px) {
+  .fiche[data-mode="page"] {
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+    grid-template-areas:
+      "photos tete"
+      "sections tete"
+      "alerte alerte";
+    column-gap: clamp(32px, 4vw, 64px);
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .fiche[data-mode="page"] .tete {
+    grid-area: tete;
+    position: sticky;
+    top: calc(var(--haut) + 24px);
+  }
+
+  .fiche[data-mode="page"][data-sans-photo] {
+    grid-template-areas:
+      "sections tete"
+      "alerte alerte";
+  }
+
+  .fiche[data-mode="page"] .blocPhotos {
+    grid-area: photos;
+  }
+
+  .fiche[data-mode="page"] .sections {
+    grid-area: sections;
+  }
+
+  .fiche[data-mode="page"] .blocAlerte {
+    grid-area: alerte;
+  }
+}
+
+/* ---------- Panneau ---------- */
+.fiche[data-mode="panneau"] {
+  gap: 28px;
+  padding: 0 clamp(16px, 2.6vw, 40px) 48px;
+}
+
+/* ---------- Identité ---------- */
+.tete {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ref {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.ref > span:first-child {
+  color: var(--encre);
+  font-weight: 500;
+}
+
+.exclu {
+  color: var(--grenat);
+  font-weight: 500;
+}
+
+.statut {
+  color: var(--encre);
+}
+
+.titreBien {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.titreBien:focus {
+  outline: none;
+}
+
+.sousTitre,
+.lieu {
+  margin: 0;
+  color: var(--gris);
+}
+
+.prixBloc {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--filet);
+}
+
+.prix {
+  margin: 0;
+  font-size: clamp(30px, 2.6vw, 38px);
+  line-height: 1.1;
+  color: var(--encre);
+}
+
+.prix small {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.fees {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.liensBien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.texte {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.copie {
+  color: var(--gris);
+  overflow-wrap: anywhere;
+}
+
+.visite {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--grenat);
+  scroll-margin-top: calc(var(--haut) + 72px);
+}
+
+.fiche[data-mode="panneau"] .visite {
+  scroll-margin-top: 72px;
+}
+
+/* ---------- Photos ---------- */
+.photos {
+  display: grid;
+  gap: 10px;
+}
+
+.scene {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--creme);
+  overflow: hidden;
+}
+
+.scene[data-cliquable] {
+  cursor: pointer;
+}
+
+.image {
+  object-fit: contain;
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+.fondu {
+  animation: fondu 0.3s var(--io) both;
+}
+
+.photosBarre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compteur {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.fleches {
+  display: flex;
+  gap: 4px;
+}
+
+.fleche {
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--filet);
+  background: transparent;
+  color: var(--encre);
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color 0.2s var(--out);
+}
+
+.fleche:hover {
+  border-color: var(--encre);
+}
+
+.vignettes {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.vignette {
+  position: relative;
+  display: block;
+  width: 72px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  background: var(--creme);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.2s var(--out);
+}
+
+.vignette img {
+  object-fit: cover;
+}
+
+.vignette:hover,
+.vignette[aria-current] {
+  opacity: 1;
+}
+
+.vignette[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--encre);
+}
+
+/* ---------- Sections et onglets ---------- */
+.sections {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--filet);
+  scroll-margin-top: 64px;
+}
+
+.section > h2,
+.section > h3 {
+  margin: 0;
+}
+
+.onglets {
+  display: grid;
+  gap: 20px;
+}
+
+.tablist {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--filet);
+}
+
+.tab {
+  position: relative;
+  padding: 10px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: 500 13px / 1.2 var(--sans);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--encre);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--encre);
+}
+
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--encre);
+}
+
+.tabpanel {
+  display: none;
+}
+
+.tabpanel[data-actif] {
+  display: block;
+}
+
+.tabpanel:focus-visible {
+  outline-offset: 6px;
+}
+
+.leBien {
+  display: grid;
+  gap: 24px;
+}
+
+.faits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.faits div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--filet);
+}
+
+.faits dt {
+  color: var(--gris);
+}
+
+.faits dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 519px) {
+  .faits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.texteBien {
+  max-width: 68ch;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.texteBien p {
+  margin: 0 0 12px;
+}
+
+.honoraires {
+  display: grid;
+  gap: 12px;
+}
+
+.honoraires .fees {
+  margin: 0;
+  font-size: 14px;
+  color: var(--encre);
+}
+
+.sousCap {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mention {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--gris);
+  max-width: 64ch;
+}
+
+/* ---------- Énergie (échelle officielle 2021) ---------- */
+.energie {
+  display: grid;
+  gap: 20px;
+}
+
+.energie > h2,
+.energie > h3 {
+  margin: 0;
+}
+
+/* Les deux échelles se répondent : libellé sur une ligne, classe et
+   valeur sur la suivante, cases sur toute la largeur de la colonne. */
+.echelle {
+  display: grid;
+  gap: 8px;
+}
+
+.echelleT {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.echelleT b {
+  font-weight: 500;
+  color: var(--encre);
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  align-items: end;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #1d1d1d;
+}
+
+.case[data-act] {
+  height: 36px;
+  font-size: 15px;
+  box-shadow:
+    0 0 0 2px var(--mur),
+    0 0 0 3px var(--encre);
+  position: relative;
+  z-index: 1;
+}
+
+/* Aux extrémités (A et G), la case agrandie mord vers l'intérieur : son
+   liseré ne sort jamais de la grille. */
+.case[data-act]:first-child {
+  margin-left: 3px;
+}
+
+.case[data-act]:last-child {
+  margin-right: 3px;
+}
+
+/* ---------- Énergie en une ligne (tête de fiche) ---------- */
+.energieCompacte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--encre);
+}
+
+.pastilleLigne {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pastilleLigne b {
+  font-weight: 500;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d1d1d;
+}
+
+/* Mention F/G : en encre, sans couleur ajoutée, sur sa propre ligne. */
+.excessive {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--encre);
+}
+
+.coutCompact {
+  flex-basis: 100%;
+  color: var(--gris);
+}
+
+:is(.case, .pastille)[data-k="dpe1"] {
+  background: #009c6d;
+  color: #fff;
+}
+:is(.case, .pastille)[data-k="dpe2"] {
+  background: #52b153;
+  color: #fff;
+}
+:is(.case, .pastille)[data-k="dpe3"] {
+  background: #78bd76;
+}
+:is(.case, .pastille)[data-k="dpe4"] {
+  background: #f4e70f;
+}
+:is(.case, .pastille)[data-k="dpe5"] {
+  background: #f0b50f;
+}
+:is(.case, .pastille)[data-k="dpe6"] {
+  background: #eb8235;
+}
+:is(.case, .pastille)[data-k="dpe7"] {
+  background: #d7221f;
+  color: #fff;
+}
+:is(.case, .pastille)[data-k="ges1"] {
+  background: #f6edfd;
+  box-shadow: inset 0 0 0 1px rgba(138, 25, 223, 0.18);
+}
+:is(.case, .pastille)[data-k="ges2"] {
+  background: #e4c7fb;
+}
+:is(.case, .pastille)[data-k="ges3"] {
+  background: #d4a9f6;
+}
+:is(.case, .pastille)[data-k="ges4"] {
+  background: #cb95f3;
+}
+:is(.case, .pastille)[data-k="ges5"] {
+  background: #ba72ef;
+  color: #fff;
+}
+:is(.case, .pastille)[data-k="ges6"] {
+  background: #a74deb;
+  color: #fff;
+}
+:is(.case, .pastille)[data-k="ges7"] {
+  background: #8a19df;
+  color: #fff;
+}
+
+.case[data-k="ges1"][data-act] {
+  box-shadow:
+    0 0 0 2px var(--mur),
+    0 0 0 3px var(--encre);
+}
+
+/* ---------- Alerte ---------- */
+.blocAlerte {
+  padding-top: 24px;
+  border-top: 1px solid var(--filet);
+}
+
+/* ---------- Sans photo : un cartel bas, pas un aplat ---------- */
+/* Bien sans photo chargeable : une ligne grise sous le surtitre « Le bien ». */
+.surDemande {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+/* ---------- Barre du bas (mobile et tablette) ---------- */
+.barreBas {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .barreBas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 16px
+      calc(10px + var(--selecteur, 0px) + env(safe-area-inset-bottom));
+    background: var(--mur);
+    border-top: 1px solid var(--filet);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(100%);
+    transition:
+      opacity 0.25s var(--out),
+      transform 0.25s var(--out),
+      visibility 0s linear 0.25s;
+  }
+
+  .barreBas[data-visible] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.25s var(--out),
+      transform 0.25s var(--out);
+  }
+
+  /* La barre ne recouvre jamais le bas de la fiche au repos. */
+  .fiche {
+    padding-bottom: calc(80px + var(--selecteur, 0px));
+  }
+
+  .fiche[data-mode="page"] {
+    padding-bottom: calc(96px + var(--selecteur, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barreBas,
+  .barreBas[data-visible] {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Le formulaire de visite prend toute la largeur de la tête de fiche. */
+.visite > form {
+  max-width: none;
+}

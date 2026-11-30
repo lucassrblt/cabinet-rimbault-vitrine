@@ -1,0 +1,406 @@
+/* Pages de la Vitrine hors accueil et fiche : les biens en planche, le
+   cabinet, le contact, vendre, la page introuvable. */
+
+.page {
+  padding-block: 56px 120px;
+}
+
+.tete {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.teteLarge {
+  max-width: 760px;
+}
+
+/* h1 des pages : surtitre et phrase serif ensemble */
+.titre {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  font: inherit;
+}
+
+.h1 {
+  display: block;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.phrase {
+  display: block;
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.15;
+  color: var(--encre);
+  text-wrap: balance;
+}
+
+.teteLarge .phrase {
+  max-width: 30ch;
+}
+
+.texte {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--gris);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.petit {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+/* ---------- Les biens, en planche contact ---------- */
+.planche {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 20px;
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bien {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: start;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.bien > p {
+  margin: 4px 0 0;
+}
+
+.vignette {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.vignette > :first-child {
+  margin-bottom: 4px;
+}
+
+.photo43 {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+
+/* Bien sans photo : la référence à la taille de la vignette. */
+.vignetteSans {
+  gap: 8px;
+}
+
+.vignetteSans > :first-child {
+  font-size: clamp(24px, 3vw, 44px);
+}
+
+.vignetteSans > :last-child {
+  font-size: 10px;
+}
+
+.vignetteType {
+  margin-top: -4px;
+  color: var(--gris);
+}
+
+.prix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--encre);
+}
+
+.vignette:hover .prix {
+  color: var(--grenat);
+}
+
+.enVitrine {
+  font-size: 13px;
+}
+
+/* La place libre : cadre fileté, numéro pâle (≠ bien sans photo). */
+.libre {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--filet);
+  background: var(--creme);
+}
+
+.libre span {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 64px;
+  color: var(--mur);
+}
+
+@media (max-width: 1099px) {
+  .planche {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Le cabinet ---------- */
+.cabinet {
+  display: grid;
+  grid-template-columns: minmax(220px, 360px) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 120px);
+  align-items: start;
+}
+
+.devanture {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.devanturePhoto {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+}
+
+.cabinetTexte {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.faits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 28px clamp(32px, 5vw, 80px);
+  margin: 20px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--filet);
+  font-size: 13px;
+}
+
+.faitsColonne {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+}
+
+.faits dt {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.faits dd {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.fait {
+  color: var(--encre);
+  font-style: normal;
+}
+
+.horaires {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--encre);
+  white-space: nowrap;
+}
+
+.horaires span {
+  display: inline-block;
+  min-width: 8.5em;
+  color: var(--gris);
+}
+
+.telGrand {
+  font-size: 19px;
+  color: var(--encre);
+  white-space: nowrap;
+}
+
+.telGrand:hover {
+  color: var(--grenat);
+}
+
+.avis {
+  max-width: 60ch;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.avis blockquote {
+  margin: 0;
+}
+
+.avis p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--encre);
+}
+
+/* ---------- Vendre : le déroulé ----------
+   Une liste à filets fins, sur sept colonnes : l'étape en petites capitales,
+   une phrase à côté. Ni gros numéros ni cartes. */
+.deroule {
+  max-width: 860px;
+  margin-top: 112px;
+}
+
+.deroule h2 {
+  margin: 0 0 20px;
+}
+
+.deroule ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--filet);
+}
+
+.deroule li {
+  display: grid;
+  grid-template-columns: minmax(150px, 3fr) minmax(0, 7fr);
+  gap: 8px 32px;
+  align-items: baseline;
+  padding-block: 18px;
+  border-top: 1px solid var(--filet);
+}
+
+.deroule h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--encre);
+}
+
+.deroule li p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--gris);
+}
+
+/* Les liens après la liste, alignés sur la colonne de texte (même grille
+   que les lignes : 3/10 puis 7/10, gouttière de 32 px). */
+.deroulePied {
+  margin-top: 24px;
+  padding-left: calc((100% - 32px) * 0.3 + 32px);
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+  gap: clamp(40px, 7vw, 120px);
+  align-items: start;
+}
+
+.contactTexte {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.telTresGrand {
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1;
+  color: var(--grenat);
+  white-space: nowrap;
+}
+
+.telTresGrand:hover {
+  color: var(--grenat-2);
+}
+
+.contactForm {
+  padding: 32px;
+  background: var(--creme);
+}
+
+.introuvable {
+  min-height: 60svh;
+}
+
+@media (max-width: 1023px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 759px) {
+  .page {
+    padding-block: 32px 80px;
+  }
+
+  .planche {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 12px;
+    margin-top: 40px;
+  }
+
+  .prix {
+    font-size: 19px;
+  }
+
+  .cabinet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .devanture {
+    max-width: 240px;
+  }
+
+  .faits,
+  .faitsColonne {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deroule {
+    margin-top: 72px;
+  }
+
+  .deroule li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deroulePied {
+    padding-left: 0;
+  }
+
+  .contactForm {
+    margin-inline: calc(var(--marge) * -1);
+    padding: 24px var(--marge);
+  }
+}

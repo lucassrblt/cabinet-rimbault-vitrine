@@ -1,36 +1,45 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { formatSurface } from "@/lib/property/format";
-import type { PropertyView } from "@/lib/property/view";
+import { type PropertyView, referenceLabel } from "@/lib/property/view";
 import { pageMetadata } from "@/lib/seo/metadata";
 import {
   ficheHref,
-  listViews,
   majuscule,
   moisCourant,
   type Offre,
   offreDe,
   offreVerbes,
-  photoAccrochage,
-  serifSpaces,
   titreCartel,
   villesPhrase,
 } from "@/socle/donnees";
 import { accrocher, type Forme } from "@/variantes/galerie/accrochage";
 import s from "@/variantes/galerie/base.module.css";
 import b from "@/variantes/galerie/biens.module.css";
-import { Cartel, Photo } from "@/variantes/galerie/Cartel";
+import { Cartel, PhotoBien } from "@/variantes/galerie/Cartel";
+import { CartelVide } from "@/variantes/galerie/CartelVide";
+import { Index } from "@/variantes/galerie/Index";
+import { aUnePhoto, biensAccroches } from "@/variantes/galerie/photosEnLigne";
 import { Revele } from "@/variantes/galerie/Revele";
+import { SansPhoto } from "@/variantes/galerie/SansPhoto";
 
 // Page Biens : la salle d'exposition. Les biens sont accrochés selon un motif
-// de cinq positions qui se répète (voir accrochage.ts), puis la liste des
-// biens ferme la salle.
+// de cinq positions qui se répète (voir accrochage.ts), ceux qui ont une
+// photo en ligne d'abord (`biensAccroches`) : la salle n'ouvre jamais sur un
+// cadre vide. Les biens sans photo suivent, chacun en pièce à part entière
+// (passe-partout et phrase de sa description, `SansPhoto`). Chaque cartel se
+// termine par la demande de visite et l'appel ; un cartel vide, dans la
+// rangée des biens sans photo ou au bout de la salle, propose d'être prévenu. La liste des
+// biens (tableau) n'apparaît qu'au-delà de huit biens : en deçà, le mur se
+// parcourt d'un coup d'œil et la liste le répéterait.
+
+/** Au-delà, la liste des biens ferme la salle. */
+const LISTE_DES = 9;
 
 // Titre, description et h1 suivent l'offre publiée (`offreDe`) : la location
 // n'y figure que si au moins un bien en location est en ligne.
 export async function generateMetadata(): Promise<Metadata> {
-  const offre = offreDe(await listViews());
+  const offre = offreDe(await biensAccroches());
   const marche =
     offre.vente && offre.location
       ? "à la vente et à la location"
@@ -73,23 +82,29 @@ function Oeuvre({
   rang: number;
   total: number;
 }) {
-  const photo = photoAccrochage(view);
+  // Un seul lien vers la fiche (le titre, étiré sur l'œuvre) ; la demande de
+  // visite et le numéro terminent le cartel.
   return (
-    <Link
-      href={ficheHref(view.reference)}
+    <article
       className={`${s.oeuvre} ${b.oeuvre} ${className}`}
+      aria-label={`${titreCartel(view)}, ${referenceLabel(view.reference)}`}
       data-m={rang % 5}
+      data-sans-photo={view.images.length === 0 || undefined}
       data-rv
     >
-      <Photo
+      <PhotoBien
+        view={view}
         className={b.ph}
-        src={photo?.url}
-        alt={photo?.alt ?? view.title}
         sizes={sizes}
         eager={rang === 0}
       />
-      <Cartel view={view} className={b.cartel} place={{ n: rang + 1, total }} />
-    </Link>
+      <Cartel
+        view={view}
+        href={ficheHref(view.reference)}
+        className={b.cartel}
+        place={{ n: rang + 1, total }}
+      />
+    </article>
   );
 }
 
@@ -111,8 +126,16 @@ function intro(views: PropertyView[]): string {
 }
 
 export default async function BiensGalerie() {
-  const views = await listViews();
-  const pieces = views ? accrocher(views) : [];
+  const views = await biensAccroches();
+  // Au mur, les biens qui ont une photo en ligne (ils sont en tête de
+  // `biensAccroches`) ; les autres sur la rangée de cartels qui suit, sans
+  // cadre vide. Si aucun bien n'a de photo, tous restent au mur.
+  const avecPhoto = views?.filter(aUnePhoto) ?? [];
+  const auMur = avecPhoto.length ? avecPhoto : (views ?? []);
+  const sansPhoto = avecPhoto.length
+    ? (views ?? []).filter((v) => !aUnePhoto(v))
+    : [];
+  const pieces = accrocher(auMur);
   const n = views?.length ?? 0;
   const offre = offreDe(views);
 
@@ -121,22 +144,22 @@ export default async function BiensGalerie() {
     <div className={b.salle} data-rv-local>
       <Revele />
       <div className={`${s.w} ${s.g} ${b.salleT}`} data-rv>
-        <h1 className={s.up}>
-          {titreSalle(offre)}
-          <small className={s.num}>
+        <div className={b.titre}>
+          <h1 className={s.up}>{titreSalle(offre)}</h1>
+          <p className={`${b.compte} ${s.num} ${s.up}`}>
             {n === 0
               ? moisCourant()
               : `${n} ${n > 1 ? "biens" : "bien"}, ${moisCourant()}`}
-          </small>
-        </h1>
-        <p className={s.up} style={i(1)}>
+          </p>
+        </div>
+        <p className={`${b.intro} ${s.up}`} style={i(1)}>
           {views === null
             ? "La liste des biens est momentanément indisponible. Appelez le cabinet, nous vous dirons ce qui est en vente."
             : n === 0
               ? "Aucun bien en vente en ce moment. Les prochains seront accrochés ici dès leur mise en vente."
               : intro(views)}
         </p>
-        {n > 1 ? (
+        {n >= LISTE_DES ? (
           <a className={`${s.u} ${s.up} ${b.plan}`} style={i(2)} href="#liste">
             Liste des biens
           </a>
@@ -184,29 +207,32 @@ export default async function BiensGalerie() {
         )}
       </div>
 
-      {n > 1 ? (
-        <section className={b.liste} id="liste" aria-labelledby="liste-t">
-          <div className={s.w}>
-            <h2 id="liste-t">Liste des biens</h2>
-            <ul className={`${b.rows} ${s.num}`}>
-              {views?.map((v) => (
-                <li key={v.reference}>
-                  <Link className={b.row} href={ficheHref(v.reference)}>
-                    <span className={b.cRef}>{v.reference}</span>
-                    <span className={b.cType}>
-                      {titreCartel(v)}
-                      {v.statusLabel ? <em>{v.statusLabel}</em> : null}
-                      {v.isExclusive ? <em>Exclusivité</em> : null}
-                    </span>
-                    <span className={b.cSurf}>{v.surfaceLabel}</span>
-                    <span className={b.cVille}>{v.city}</span>
-                    <span className={b.cPrix}>{serifSpaces(v.priceLabel)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      {sansPhoto.length ? (
+        <div className={`${s.w} ${b.sansPhoto}`}>
+          <SansPhoto
+            views={sansPhoto}
+            niveau={2}
+            vide
+            place={{ depart: auMur.length, total: n }}
+          />
+        </div>
+      ) : null}
+
+      {/* Le cartel vide seul au bout de la salle, quand aucun bien sans photo
+          ne lui fait une place dans sa rangée. */}
+      {views !== null && sansPhoto.length === 0 ? (
+        <div className={`${s.w} ${s.g} ${b.piece} ${b.videPiece}`}>
+          <CartelVide className={b.vide} />
+        </div>
+      ) : null}
+
+      {views && n >= LISTE_DES ? (
+        <Index
+          views={views}
+          id="liste"
+          titre="Liste des biens"
+          className={b.liste}
+        />
       ) : (
         <div className={b.finSalle} />
       )}

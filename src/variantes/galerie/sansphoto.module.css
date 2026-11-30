@@ -1,0 +1,154 @@
+/* Biens sans photographie en ligne : des pièces à part entière. Un
+   passe-partout crème (3:4) porte la première phrase de la description et la
+   référence ; le cartel complet dessous. Une pièce sur deux décalée vers le
+   bas (`--decal`) : un accrochage, pas une liste. */
+
+.rangee {
+  --decal: clamp(48px, 5vw, 80px);
+  padding-top: 24px;
+}
+
+.tete {
+  align-items: baseline;
+  row-gap: 8px;
+}
+
+.titre {
+  grid-column: 1 / 5;
+  margin: 0;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--encre);
+}
+
+.note {
+  grid-column: 7 / 13;
+  justify-self: end;
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15px;
+  color: var(--gris);
+  text-wrap: pretty;
+}
+
+.liste {
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  row-gap: 64px;
+  align-items: start;
+}
+
+.liste.seule {
+  margin-top: 0;
+}
+
+.piece {
+  grid-column: span 3;
+  min-width: 0;
+}
+
+/* une pièce sur deux plus bas */
+.piece:nth-child(even) {
+  padding-top: var(--decal);
+}
+
+.oeuvre {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* ---------- Le passe-partout ---------- */
+.passe {
+  display: grid;
+  background: var(--creme);
+  padding: clamp(14px, 1.5vw, 22px);
+  box-shadow: inset 0 0 0 1px var(--filet);
+  min-width: 0;
+}
+
+/* l'ouverture du passe-partout : un filet, le texte au centre, la référence
+   en bas */
+.fenetre {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(16px, 1.6vw, 24px);
+  box-shadow: inset 0 0 0 1px var(--filet);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.phrase {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--encre);
+  text-wrap: pretty;
+}
+
+.ref {
+  grid-row: 2;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+/* (`.oeuvre` devant : passe aussi devant le 4:3 du cartel vide) */
+.oeuvre .cadre {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+/* Le cartel prend sa colonne : « Demander une visite  ou appeler » tient
+   sur une ligne quand la place le permet. */
+.cartel.cartel {
+  max-width: 300px;
+  align-content: start;
+}
+
+/* ---------- Tablette : deux pièces par rangée ---------- */
+@media (min-width: 600px) and (max-width: 899px) {
+  .piece {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 899px) {
+  .titre,
+  .note {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* ---------- Téléphone : une colonne, côtés alternés ---------- */
+@media (max-width: 599px) {
+  .tete.tete,
+  .liste.liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .liste {
+    row-gap: 56px;
+  }
+
+  .piece {
+    grid-column: 1 / -1;
+    width: 74%;
+  }
+
+  .piece:nth-child(even) {
+    padding-top: 0;
+    justify-self: end;
+  }
+
+  .oeuvre .cadre {
+    aspect-ratio: 4 / 5;
+  }
+}

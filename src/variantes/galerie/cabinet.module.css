@@ -1,5 +1,6 @@
 /* Le cabinet : le mur grenat. La devanture dans un passe-partout crème
-   (vraie couleur, aucun filtre de teinte), son cartel, le texte de salle. */
+   (vraie couleur, aucun filtre), son cartel, le texte de salle, puis la
+   méthode, le périmètre, les avis et les honoraires. */
 
 .cab {
   flex: 1 0 auto;
@@ -49,79 +50,177 @@
 
 .texte p {
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: 17px;
-  line-height: 1.55;
-  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 42ch;
+  color: var(--sur-g-2);
   text-wrap: pretty;
 }
 
-.faits {
-  padding-top: 88px;
+/* la phrase serif de la salle */
+.texte .phrase {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  max-width: 16ch;
+  color: var(--sur-g);
+  text-wrap: balance;
+}
+
+/* ---------- Sections du texte de salle ---------- */
+.section {
+  padding-top: 120px;
+  align-items: start;
   row-gap: 32px;
 }
 
-.faits > div {
-  grid-column: span 3;
-  border-top: 1px solid var(--filet-g);
-  padding-top: 14px;
-  font-size: 15px;
-  color: var(--sur-g-2);
+.sectionT {
+  grid-column: 1 / 4;
   display: grid;
-  align-content: start;
+  gap: 12px;
   justify-items: start;
-  gap: 4px;
+  align-content: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--filet-g);
+  font-size: 15px;
 }
 
-.faits > div:first-child {
-  grid-column: 2 / 5;
-}
-
-.faits > div:last-child {
-  grid-column: span 4;
-}
-
-.faits b {
-  display: block;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: 26px;
+.sectionT h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--sur-g);
+}
+
+/* le premier avis, seul en serif, sur toute la largeur */
+.avis li:first-child {
+  grid-column: 1 / -1;
+}
+
+.rang {
+  color: var(--sur-g-2);
+}
+
+/* la méthode en une ligne : les six étapes, le détail sur /vendre */
+.etapesLigne {
+  color: var(--sur-g);
+}
+
+.perimetre {
+  grid-column: 5 / 10;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--filet-g);
+  color: var(--sur-g-2);
+}
+
+.perimetre p {
+  margin: 0;
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+.perimetre .perimetreT {
+  color: var(--sur-g);
+  font-weight: 500;
+}
+
+.communes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.noteCartel {
+  max-width: 240px;
+  margin: 8px 0 0;
+  color: var(--sur-g-2);
+}
+
+.note {
+  font-weight: 400;
+  font-size: 24px;
   line-height: 1.1;
+  color: var(--sur-g);
   margin-bottom: 4px;
 }
 
-.faits a:not([class]) {
-  color: var(--sur-g-2);
-  transition: color 0.3s;
-}
-
-.faits a:not([class]):hover {
-  color: var(--sur-g);
+.noteCartel .u {
+  margin-top: 8px;
 }
 
 .avis {
-  margin: 0 0 8px;
+  grid-column: 5 / 13;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px var(--col-gap);
 }
 
+/* le premier avis, seul en serif, sur toute la largeur */
+.avis li:first-child {
+  grid-column: 1 / -1;
+}
+
+.avis li {
+  padding-top: 16px;
+  border-top: 1px solid var(--filet-g);
+}
+
+.avis figure,
 .avis blockquote {
   margin: 0;
 }
 
-.avis q {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 300;
+.avis blockquote p {
+  margin: 0;
   font-size: 15px;
+  line-height: 1.6;
+  color: var(--sur-g-2);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.avis li:first-child blockquote p {
+  max-width: 44ch;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 21px;
   line-height: 1.45;
   color: var(--sur-g);
-  quotes: "«\00a0" "\00a0»";
 }
 
 .avis figcaption {
-  margin-top: 4px;
+  margin-top: 12px;
   font-size: 15px;
+  color: var(--sur-g-2);
+}
+
+.venir {
+  grid-column: 10 / 13;
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  padding-top: 16px;
+}
+
+.tel {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 22px;
+  color: var(--sur-g);
+  white-space: nowrap;
 }
 
 @media (min-width: 900px) and (max-width: 1100px) {
@@ -163,13 +262,25 @@
     padding-top: 48px;
   }
 
-  .faits {
-    padding-top: 64px;
+  .section {
+    padding-top: 80px;
+    row-gap: 20px;
   }
 
-  .faits > div,
-  .faits > div:first-child,
-  .faits > div:last-child {
+  .sectionT,
+  .perimetre,
+  .avis,
+  .venir {
     grid-column: 1 / -1;
+  }
+
+  .avis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .venir {
+    justify-self: start;
+    justify-items: start;
   }
 }

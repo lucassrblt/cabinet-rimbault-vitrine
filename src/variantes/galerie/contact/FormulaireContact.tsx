@@ -10,9 +10,11 @@
 // - Sans JavaScript : envoi par `action`, champ référence ouvert par la CSS (:has).
 // - Bien cité depuis une fiche (`?ref=`) : sa vignette tient lieu de champ
 //   « Référence du bien », envoyé en champ caché.
+// - « Rappelez-moi plutôt » : un moment préféré, écrit dans le message (pas
+//   d'agenda en ligne, aucun champ nouveau pour l'API).
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Honeypot } from "@/components/forms/Honeypot";
 import { agency } from "@/lib/agency";
 import { CONTACT_MESSAGE_MAX } from "@/lib/forms/contact-schema";
@@ -221,6 +223,11 @@ export function FormulaireContact({
           />
         </Ligne>
 
+        <Rappel
+          message={values.message}
+          onMessage={(m) => update("message", m)}
+        />
+
         <Ligne
           field="message"
           label="Votre message"
@@ -418,7 +425,7 @@ function Compteur({
 /** Le bien cité depuis sa fiche : petite photo et cartel. */
 function Cite({ bien }: { bien: BienCite }) {
   return (
-    <div className={f.cite}>
+    <div className={`${f.cite} ${bien.image ? "" : f.citeSeul}`}>
       {bien.image ? (
         <div className={`${s.ph} ${f.citePhoto}`}>
           <Image src={bien.image.src} alt={bien.image.alt} fill sizes="96px" />
@@ -460,6 +467,94 @@ function Confirmation() {
         </a>
         .
       </p>
+    </div>
+  );
+}
+
+/** Moments proposés pour être rappelé (simple préférence, pas un rendez-vous). */
+const MOMENTS = [
+  "en matinée",
+  "à l’heure du déjeuner",
+  "en fin de journée",
+  "le samedi",
+] as const;
+
+const RAPPEL = "Rappelez-moi plutôt";
+
+/** Retire du message la ligne de rappel ajoutée par ce bloc. */
+function sansRappel(message: string): string {
+  return message
+    .split("\n")
+    .filter((l) => !l.startsWith(RAPPEL))
+    .join("\n")
+    .replace(/\s+$/, "");
+}
+
+/**
+ * « Rappelez-moi plutôt » : bouton à bascule, puis le moment préféré. Le
+ * choix est écrit en dernière ligne du message (« Rappelez-moi plutôt, de
+ * préférence en matinée. »), que le visiteur voit et peut retoucher.
+ */
+function Rappel({
+  message,
+  onMessage,
+}: {
+  message: string;
+  onMessage: (message: string) => void;
+}) {
+  const [actif, setActif] = useState(() =>
+    message.split("\n").some((l) => l.startsWith(RAPPEL)),
+  );
+  const [moment, setMoment] = useState<string | null>(null);
+  const titre = useId();
+
+  const ecrire = (m: string | null, on: boolean) => {
+    const base = sansRappel(message);
+    if (!on) return onMessage(base);
+    const ligne = m ? `${RAPPEL}, de préférence ${m}.` : `${RAPPEL}.`;
+    onMessage(base ? `${base}\n${ligne}` : ligne);
+  };
+
+  return (
+    <div className={f.rappel}>
+      <button
+        type="button"
+        className={f.rappelBtn}
+        aria-pressed={actif}
+        onClick={() => {
+          const on = !actif;
+          setActif(on);
+          if (!on) setMoment(null);
+          ecrire(on ? moment : null, on);
+        }}
+      >
+        {RAPPEL}
+      </button>
+      {actif ? (
+        <fieldset className={f.moments} aria-describedby={`${titre}-aide`}>
+          <legend className={f.label}>Le meilleur moment pour vous</legend>
+          <div className={f.pastilles}>
+            {MOMENTS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={f.momentBtn}
+                aria-pressed={moment === m}
+                onClick={() => {
+                  const next = moment === m ? null : m;
+                  setMoment(next);
+                  ecrire(next, true);
+                }}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <span id={`${titre}-aide`} className={f.aide}>
+            Ajouté à votre message. Laissez-nous votre téléphone ci-dessus.
+          </span>
+        </fieldset>
+      ) : null}
     </div>
   );
 }
