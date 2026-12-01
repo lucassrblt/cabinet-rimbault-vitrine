@@ -7,7 +7,7 @@ import { agency } from "@/lib/agency";
 import { getProperties, getProperty } from "@/lib/api/properties";
 import type { Property } from "@/lib/api/types";
 import { excerpt } from "@/lib/property/description";
-import { ordinal, plural } from "@/lib/property/format";
+import { ordinal } from "@/lib/property/format";
 import {
   composeTitle,
   type Fact,
@@ -18,18 +18,31 @@ import {
 } from "@/lib/property/view";
 import { realEstateListingJsonLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { photosFiche, serifSpaces } from "@/socle/donnees";
+import { BarreVisite } from "@/variantes/galerie/BarreVisite";
 import s from "@/variantes/galerie/base.module.css";
-import { listViews, photosFiche, serifSpaces } from "@/variantes/galerie/data";
 import { Energie } from "@/variantes/galerie/Energie";
+import { EtatOuverture } from "@/variantes/galerie/EtatOuverture";
 import f from "@/variantes/galerie/fiche.module.css";
 import { Galerie } from "@/variantes/galerie/Galerie";
-import { type Onglet, Onglets } from "@/variantes/galerie/Onglets";
+import { biensAccroches, verifier } from "@/variantes/galerie/photosEnLigne";
 import { Revele } from "@/variantes/galerie/Revele";
+import {
+  ALERTE_HREF,
+  visiteHref as hrefVisite,
+  Visite,
+} from "@/variantes/galerie/Visite";
+import { Voisins } from "@/variantes/galerie/Voisins";
 
 // Fiche : la grande photo au mur, le cartel détaillé à côté (référence,
 // titre, lieu, prix et honoraires tels que l'API les donne, l'essentiel,
-// demande de visite). Dessous, les onglets changent la couleur du mur ; le DPE
-// et le GES restent visibles à droite.
+// ancres Photos · Pièces · Énergie · Visite, demande de visite et numéro avec
+// l'état d'ouverture). Sur desktop, le cartel reste à portée (collant) le long
+// de la description, puis des pièces, surfaces et copropriété, et du DPE/GES :
+// tout est visible sans manipulation (mentions légales comprises). Puis
+// « Visiter ce bien », « Être prévenu » et trois autres biens accrochés en
+// petit. Une barre basse (prix, visite, numéro) prend le relais du cartel
+// quand on descend ; sur mobile, elle est toujours là.
 
 type Props = { params: Promise<{ reference: string }> };
 
@@ -116,28 +129,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** Lignes courtes du cartel : pièces, surface, extérieur, étage, énergie. */
+/** Deux lignes du cartel : surface et énergie (le détail est dans « Pièces,
+ * surfaces et copropriété », juste à gauche). */
 function specsCartel(view: PropertyView): Fact[] {
-  const fact = (prefix: string) =>
-    view.facts.find((x) => x.label.startsWith(prefix));
   const out: Fact[] = [];
-  const pieces = fact("Pièce");
-  const chambres = fact("Chambre");
-  if (pieces) {
-    const n = Number(chambres?.value ?? 0);
-    out.push({
-      label: Number(pieces.value) > 1 ? "Pièces" : "Pièce",
-      value: chambres
-        ? `${pieces.value}, dont ${n} ${plural(n, "chambre")}`
-        : pieces.value,
-    });
-  }
   if (view.surfaceLabel)
     out.push({ label: "Surface", value: view.surfaceLabel });
-  const ext = fact("Extérieur");
-  if (ext) out.push({ label: "Extérieur", value: ext.value });
-  const etage = fact("Étage");
-  if (etage) out.push(etage);
   const { dpe, ges } = view.energy;
   const energie = [
     dpe.grade ? `DPE ${dpe.grade}` : null,
@@ -145,6 +142,20 @@ function specsCartel(view: PropertyView): Fact[] {
   ].filter(Boolean);
   if (energie.length) out.push({ label: "Énergie", value: energie.join(", ") });
   return out;
+}
+
+/**
+ * Sous-titre du cartel sans ce que le h1 dit déjà : « 3 pièces, terrasse,
+ * parking et cave » sous « Appartement 3 pièces, 59,5 m² » devient
+ * « Terrasse, parking et cave ». `null` s'il ne reste rien.
+ */
+function sousTitre(view: PropertyView): string | null {
+  const st = view.subtitle;
+  if (!st) return null;
+  const m = st.match(/^(\d+\s+pièces?)(?:,\s*|\s+et\s+|$)/i);
+  if (!m || !view.title.toLowerCase().includes(m[1].toLowerCase())) return st;
+  const reste = st.slice(m[0].length).trim();
+  return reste ? reste.charAt(0).toUpperCase() + reste.slice(1) : null;
 }
 
 function Specs({ items, className }: { items: Fact[]; className?: string }) {
@@ -179,75 +190,28 @@ export default async function FicheGalerie({ params }: Props) {
   }
   if (!property) notFound();
 
-  const view = toPropertyView(property);
-  const views = await listViews();
+  // Photos vérifiées comme au mur : une photo absente du stockage n'est ni
+  // montrée ni comptée (galerie, vignettes, données structurées).
+  const view = await verifier(toPropertyView(property));
+  // Ordre de la salle (photos en ligne d'abord) : « les biens suivants »
+  // sont ceux qui suivent au mur, sans photo absente.
+  const views = await biensAccroches();
   const rang = views?.findIndex((v) => v.reference === view.reference) ?? -1;
   const visite =
     view.transaction === "LOCATION" ? "Visiter ce logement" : "Visiter ce bien";
 
-  const visiteHref = `/contact?ref=${encodeURIComponent(view.reference)}`;
-
-  const onglets: Onglet[] = [];
-  if (view.paragraphs.length) {
-    onglets.push({
-      id: "description",
-      label: "Description",
-      mur: "blanc",
-      contenu: (
-        <div className={f.texte}>
-          {view.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-      ),
-    });
-  }
-  if (view.facts.length || view.copro.length) {
-    onglets.push({
-      id: "caracteristiques",
-      label: "Pièces et surfaces",
-      court: "Surfaces",
-      mur: "creme",
-      contenu: (
-        <div className={f.caract}>
-          {view.facts.length ? <Specs items={view.facts} /> : null}
-          {view.copro.length ? (
-            <>
-              <h3>Copropriété et charges</h3>
-              <Specs items={view.copro} />
-            </>
-          ) : null}
-        </div>
-      ),
-    });
-  }
-  onglets.push({
-    id: "visite",
-    label: "Demander une visite",
-    court: "Visite",
-    mur: "poudre",
-    contenu: (
-      <div className={f.texte}>
-        <p>
-          Nous faisons visiter ce bien nous-mêmes, sur rendez-vous. Écrivez-nous
-          en rappelant la{" "}
-          {referenceLabel(view.reference).replace("Réf.", "référence")}, ou
-          appelez le cabinet.
-        </p>
-        <div className={f.ctasRow}>
-          <Link className={s.btn} href={visiteHref}>
-            Demander une visite
-          </Link>
-          <a
-            className={`${s.btn} ${s.ghost} ${s.num}`}
-            href={agency.phone.href}
-          >
-            {agency.phone.display}
-          </a>
-        </div>
-      </div>
-    ),
-  });
+  const visiteHref = hrefVisite(view.reference);
+  // Les trois biens qui suivent dans la salle (en boucle), pour continuer la
+  // visite sans revenir en arrière.
+  const autres = views
+    ? [...views.slice(rang + 1), ...views.slice(0, Math.max(rang, 0))]
+        .filter((v) => v.reference !== view.reference)
+        .slice(0, 3)
+    : [];
+  const pieces = view.facts.length > 0 || view.copro.length > 0;
+  // Sans photo en ligne : ni cadre vide, ni vignettes, ni ancre « Photos » ;
+  // la description prend la place de la photo, à côté du cartel.
+  const sansPhoto = view.images.length === 0;
 
   return (
     // Zone d'apparitions locale : la page est diffusée derrière loading.tsx.
@@ -264,89 +228,176 @@ export default async function FicheGalerie({ params }: Props) {
         ) : null}
       </div>
 
-      <div className={`${s.w} ${s.g} ${f.mur}`} data-rv>
-        <Galerie images={photosFiche(view)} />
+      <div
+        id="photos"
+        className={`${s.w} ${s.g} ${f.mur}`}
+        data-sans-photo={sansPhoto || undefined}
+        data-rv
+      >
+        {sansPhoto ? null : <Galerie images={photosFiche(view)} />}
 
-        <div className={`${f.cartelD} ${s.num}`}>
-          <span className={`${f.ref} ${s.up}`} style={i(1)}>
-            {referenceLabel(view.reference)}
-            {view.isExclusive ? <em> En exclusivité</em> : null}
-            {view.statusLabel ? <em> {view.statusLabel}</em> : null}
-          </span>
-          <h1 className={s.up} style={i(1)}>
-            {view.title}
-          </h1>
-          {view.subtitle ? (
-            <p className={`${f.sousTitre} ${s.up}`} style={i(1)}>
-              {view.subtitle}
-            </p>
-          ) : null}
-          {view.place ? (
-            <p className={`${f.lieu} ${s.up}`} style={i(2)}>
-              {view.place}
-            </p>
-          ) : null}
-          {view.priceAmount ? (
-            <div className={s.up} style={i(2)}>
-              <p className={f.prix}>
-                {serifSpaces(view.priceAmount)}
-                {view.priceSuffix ? <small> {view.priceSuffix}</small> : null}
+        <div className={f.colonne}>
+          <div className={`${f.cartelD} ${s.num}`}>
+            <span className={`${f.ref} ${s.up}`} style={i(1)}>
+              {referenceLabel(view.reference)}
+              {view.isExclusive ? <em> En exclusivité</em> : null}
+              {view.statusLabel ? <em> {view.statusLabel}</em> : null}
+            </span>
+            <h1 className={s.up} style={i(1)}>
+              {view.title}
+            </h1>
+            {sousTitre(view) ? (
+              <p className={`${f.sousTitre} ${s.up}`} style={i(1)}>
+                {sousTitre(view)}
               </p>
-              {view.feeLines.length ? (
-                <ul className={f.fees}>
-                  {view.feeLines.map((l) => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
+            ) : null}
+            {view.place ? (
+              <p className={`${f.lieu} ${s.up}`} style={i(2)}>
+                {view.place}
+              </p>
+            ) : null}
+            {view.priceAmount ? (
+              <div className={s.up} style={i(2)}>
+                <p className={f.prix}>
+                  {serifSpaces(view.priceAmount)}
+                  {view.priceSuffix ? <small> {view.priceSuffix}</small> : null}
+                </p>
+                {view.feeLines.length ? (
+                  <ul className={f.fees}>
+                    {view.feeLines.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
+            <nav aria-label="Dans cette fiche" className={s.up} style={i(2)}>
+              <ul className={f.ancres}>
+                {sansPhoto ? null : (
+                  <li>
+                    <a href="#photos">Photos</a>
+                  </li>
+                )}
+                {pieces ? (
+                  <li>
+                    <a href="#pieces">Pièces</a>
+                  </li>
+                ) : null}
+                <li>
+                  <a href="#energie">Énergie</a>
+                </li>
+                <li>
+                  <a href="#visiter">Visite</a>
+                </li>
+              </ul>
+            </nav>
+            <Specs items={specsCartel(view)} className={s.up} />
+            <div
+              id="cartel-visite"
+              className={`${f.ctas} ${s.up}`}
+              style={i(4)}
+            >
+              <Visite reference={view.reference} taille="grand" />
+            </div>
+          </div>
+        </div>
+
+        {view.paragraphs.length || sansPhoto ? (
+          <section
+            id="description"
+            className={`${f.bloc} ${f.description}`}
+            aria-labelledby="description-t"
+          >
+            <div className={f.blocTete}>
+              <h2 id="description-t" className={f.blocT}>
+                Description
+              </h2>
+              {sansPhoto ? (
+                <p className={f.surPlace}>
+                  Pas de photographie en ligne : ce bien se découvre en visite.{" "}
+                  <Link className={s.u} href={visiteHref}>
+                    Demander une visite
+                  </Link>
+                </p>
               ) : null}
             </div>
-          ) : null}
-          <Specs items={specsCartel(view)} className={s.up} />
-          <div className={`${f.ctas} ${s.up}`} style={i(4)}>
+            <div className={f.texte}>
+              {view.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {pieces ? (
+          <section
+            id="pieces"
+            className={`${f.bloc} ${f.pieces}`}
+            aria-labelledby="pieces-t"
+          >
+            <h2 id="pieces-t" className={f.blocT}>
+              Pièces, surfaces et copropriété
+            </h2>
+            <div className={f.caract}>
+              {view.facts.length ? <Specs items={view.facts} /> : null}
+              {view.copro.length ? (
+                <>
+                  <h3>Copropriété et charges</h3>
+                  <Specs items={view.copro} />
+                </>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        <Energie
+          className={f.energieBloc}
+          dpe={view.energy.dpe}
+          ges={view.energy.ges}
+          costs={view.energy.costs}
+        />
+      </div>
+
+      <div className={f.suite}>
+        <div id="visiter" className={`${s.w} ${s.g} ${f.contact}`}>
+          <h2>{visite}</h2>
+          <p>
+            Nous le faisons visiter nous-mêmes, sur rendez-vous. Demandez une
+            visite, appelez le cabinet ou passez au {agency.address.street}.
+          </p>
+          <div className={`${f.telBloc} ${s.num}`}>
             <Link className={s.btn} href={visiteHref}>
               Demander une visite
             </Link>
-            <a
-              className={`${s.btn} ${s.ghost} ${s.num}`}
-              href={agency.phone.href}
-            >
+            <a className={s.telLien} href={agency.phone.href}>
               {agency.phone.display}
             </a>
+            <EtatOuverture />
           </div>
         </div>
+        <p className={`${s.w} ${f.alerte}`}>
+          Ce bien ne vous convient pas ?{" "}
+          <Link className={s.u} href={ALERTE_HREF}>
+            Être prévenu des prochains biens
+          </Link>
+        </p>
       </div>
 
-      <Onglets
-        onglets={onglets}
-        aside={
-          <Energie
-            dpe={view.energy.dpe}
-            ges={view.energy.ges}
-            costs={view.energy.costs}
-          />
-        }
-      >
-        <div className={`${s.w} ${s.g} ${f.contact}`}>
-          <h2>{visite}</h2>
-          <p>
-            Nous le faisons visiter nous-mêmes, sur rendez-vous. Appelez le
-            cabinet ou passez au {agency.address.street}.
-          </p>
-          <a className={`${f.tel} ${s.num}`} href={agency.phone.href}>
-            {agency.phone.display}
-          </a>
-        </div>
-      </Onglets>
+      {autres.length ? (
+        <Voisins
+          views={autres}
+          total={views?.length ?? 0}
+          className={f.autres}
+        />
+      ) : null}
 
-      {/* Mobile : la demande de visite et l'appel restent en bas de l'écran. */}
-      <div className={f.mCta} data-barre-fixe>
-        <Link className={s.btn} href={visiteHref}>
-          Demander une visite
-        </Link>
-        <a className={`${s.btn} ${s.ghost}`} href={agency.phone.href}>
-          Appeler
-        </a>
-      </div>
+      <BarreVisite
+        href={visiteHref}
+        cible="cartel-visite"
+        reference={referenceLabel(view.reference)}
+        titre={view.title}
+        prix={serifSpaces(view.priceLabel)}
+      />
 
       {view.price !== null ? (
         <JsonLd

@@ -2,7 +2,9 @@
 
 // Galerie de la fiche : la grande photo au mur, la suivante en fondu enchaîné
 // au clic seulement (550 ms), vignettes avec filet sous la photo active.
-// Aucun défilement automatique, rien ne suit la souris.
+// Aucun défilement automatique, rien ne suit la souris. Une photo qui ne se
+// charge pas laisse son cadre au ton du mur (« Photo indisponible »), jamais
+// l'icône d'image cassée ; le compte des photos ne change pas.
 import Image from "next/image";
 import {
   type KeyboardEvent,
@@ -22,9 +24,19 @@ export function Galerie({ images }: { images: readonly PropertyImageView[] }) {
   // Largeur maximale d'affichage : la plus petite largeur native vue, pour
   // qu'aucune photo ne soit agrandie au-delà de sa résolution.
   const [cap, setCap] = useState<number | null>(null);
+  const [echecs, setEchecs] = useState<ReadonlySet<string>>(new Set());
+  const echoue = (url: string) => {
+    setEchecs((e) => new Set(e).add(url));
+    setReady(true);
+  };
 
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
+    // Erreur survenue avant l'hydratation : next/image la rejoue en `onLoad`.
+    if (img.naturalWidth === 0) {
+      echoue(img.getAttribute("data-url") ?? "");
+      return;
+    }
     const frame = img.parentElement;
     if (frame && img.naturalWidth > 0) {
       const w = frame.getBoundingClientRect().width;
@@ -45,7 +57,15 @@ export function Galerie({ images }: { images: readonly PropertyImageView[] }) {
   }, [ready, prev]);
 
   if (n === 0) {
-    return <div className={`${s.ph} ${f.main}`} />;
+    return (
+      <div className={f.gal}>
+        <div className={`${s.ph} ${s.attente} ${f.main}`}>
+          <span className={`${s.absente} ${s.num}`}>
+            Pas de photographie en ligne pour ce bien.
+          </span>
+        </div>
+      </div>
+    );
   }
 
   const go = (i: number) => {
@@ -77,7 +97,7 @@ export function Galerie({ images }: { images: readonly PropertyImageView[] }) {
       style={cap ? { maxWidth: cap } : undefined}
     >
       <figure className={`${s.ph} ${s.fade} ${f.main}`}>
-        {under ? (
+        {under && !echecs.has(under.url) ? (
           <Image
             key={`u-${prev}`}
             src={under.url}
@@ -86,17 +106,27 @@ export function Galerie({ images }: { images: readonly PropertyImageView[] }) {
             sizes="(min-width: 900px) 62vw, 100vw"
           />
         ) : null}
+        {/* En échec, l'image reste dans le document (son nom, sa source)
+            mais n'est pas dessinée : le cadre vide porte la mention. */}
         <Image
           key={`c-${cur}`}
           className={`${f.cur} ${ready ? f.show : ""}`}
           src={image.url}
           alt={image.alt}
+          data-url={image.url}
+          data-echec={echecs.has(image.url) || undefined}
           fill
           sizes="(min-width: 900px) 62vw, 100vw"
           loading={cur === 0 ? "eager" : undefined}
           fetchPriority={cur === 0 ? "high" : undefined}
           onLoad={onLoad}
+          onError={() => echoue(image.url)}
         />
+        {echecs.has(image.url) ? (
+          <span className={`${s.absente} ${s.num}`} aria-hidden>
+            Photo {cur + 1} indisponible
+          </span>
+        ) : null}
         {n > 1 ? (
           <button
             type="button"
@@ -118,7 +148,19 @@ export function Galerie({ images }: { images: readonly PropertyImageView[] }) {
               onClick={() => go(i)}
             >
               <span className={s.ph}>
-                <Image src={img.url} alt="" fill sizes="64px" loading="eager" />
+                {echecs.has(img.url) ? null : (
+                  <Image
+                    src={img.url}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    loading="eager"
+                    onLoad={(e) => {
+                      if (e.currentTarget.naturalWidth === 0) echoue(img.url);
+                    }}
+                    onError={() => echoue(img.url)}
+                  />
+                )}
               </span>
             </button>
           ))}

@@ -4,22 +4,7 @@
    grenat peint un seul mur (le cabinet) et le pied de page, jamais les photos. */
 
 .site {
-  --mur: #faf7f2;
-  --creme: #f2e9dd;
-  --poudre: #f5ece7;
-  --grenat: #6e1a26;
-  --grenat-2: #56131e;
-  --encre: #2a1d1a;
-  --gris: #5f5350;
-  --filet: rgba(42, 29, 26, 0.13);
-  --sur-g: #f2e9dd;
-  --sur-g-2: #d6b9b1;
-  --filet-g: rgba(242, 233, 221, 0.22);
-  --sans: var(--galerie-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --serif: var(--galerie-serif), "Iowan Old Style", Georgia, serif;
-  --out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --io: cubic-bezier(0.65, 0, 0.35, 1);
-  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* couleurs, polices et courbes : src/socle/marque.css (communes aux trois sites) */
   --marge: clamp(24px, 7.5vw, 136px);
   --col-gap: 24px;
   /* grain de plâtre neutre : il est dans le mur, les photos passent dessus */
@@ -75,8 +60,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Marqueurs de travail (« [à fournir] ») : en gris, le grenat reste aux actions. */
 .tbc {
-  color: var(--grenat);
+  color: var(--gris);
   font-size: 15px;
 }
 
@@ -180,6 +166,17 @@ a:hover > .u {
   grid-column: 11 / 13;
   justify-self: end;
   white-space: nowrap;
+  display: grid;
+  justify-items: end;
+  line-height: 1.3;
+}
+
+.tel .etat {
+  font-size: 13px;
+}
+
+.site[data-mur="grenat"] .tel .etat {
+  color: var(--sur-g-2);
 }
 
 .menuBtn {
@@ -201,43 +198,38 @@ a:hover > .u {
 }
 
 /* ---------- Photos : vraie couleur ----------
-   Seul réglage : luminosité −2 %, contraste +3 %, saturation −3 %, pour
-   calmer les blancs de l'iPhone. Aucun voile, aucun mélange, aucune teinte. */
+   Aucun filtre, aucun voile, aucun mélange, aucune teinte : la photo telle
+   que l'agent l'a déposée. Le cadre a le ton du mur, un peu plus sombre. */
 .ph {
   position: relative;
   display: block;
   margin: 0;
   overflow: hidden;
-  background: #dcd6cf;
+  background: color-mix(in srgb, var(--encre) 9%, var(--mur));
 }
 
 .ph img {
   object-fit: cover;
   transition: opacity 0.6s var(--out);
-  filter: brightness(0.98) contrast(1.03) saturate(0.97);
 }
 
 /* Photo en attente de chargement : le cadre garde le ton du mur, la photo
    arrive en fondu (PhotoMur pose `data-loaded`). Sans JavaScript, rien n'est caché. */
 .attente {
-  background: rgba(42, 29, 26, 0.05);
+  background: color-mix(in srgb, var(--encre) 5%, transparent);
 }
 
-/* Le reflet des squelettes tant que la photo n'est pas arrivée. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .attente:not([data-loaded])::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(250, 247, 242, 0.55),
-      transparent
-    );
-    animation: reflet 1.6s var(--io) infinite;
-  }
+/* Photo absente (fichier supprimé, erreur du stockage) : le cadre reste au
+   ton du mur, la référence en petit, jamais l'icône d'image cassée. */
+.ph img[data-echec] {
+  visibility: hidden;
+}
+
+.absente {
+  position: absolute;
+  inset: auto auto 12px 14px;
+  font-size: 13px;
+  color: var(--gris);
 }
 
 @media (scripting: enabled) {
@@ -247,26 +239,12 @@ a:hover > .u {
 }
 
 /* ---------- Squelettes (chargement d'une page de biens) ----------
-   Le ton du mur un peu plus sombre, et un reflet lent qui le traverse. Fixe
-   en mouvement réduit. Lus par les lecteurs d'écran comme « Chargement ». */
+   Le ton du mur un peu plus sombre, immobile (aucune animation en boucle).
+   Lus par les lecteurs d'écran comme « Chargement ». */
 .sq {
   position: relative;
   overflow: hidden;
-  background: rgba(42, 29, 26, 0.06);
-}
-
-.sq::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(250, 247, 242, 0.55),
-    transparent
-  );
-  animation: reflet 1.6s var(--io) infinite;
+  background: color-mix(in srgb, var(--encre) 6%, transparent);
 }
 
 .sqL {
@@ -274,19 +252,6 @@ a:hover > .u {
   height: 0.9em;
   margin-top: 0.55em;
   border-radius: 2px;
-}
-
-@keyframes reflet {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sq::after {
-    animation: none;
-    opacity: 0;
-  }
 }
 
 /* ---------- Apparitions (une fois, à l'entrée dans l'écran) ----------
@@ -323,34 +288,6 @@ a:hover > .u {
   [data-rv] .fade {
     opacity: 1;
     transform: none;
-  }
-
-  .flotte {
-    /* biome-ignore lint/complexity/noImportantStyles: aucune dérive en mouvement réduit */
-    animation: none !important;
-    translate: none;
-  }
-}
-
-/* Titres de section : légère dérive au fil du défilement (CSS seul, sans
-   effet là où `animation-timeline` n'existe pas). `translate`, et non
-   `transform`, pour se composer avec l'apparition. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .flotte {
-      animation: flotte linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-  }
-}
-
-@keyframes flotte {
-  from {
-    translate: 0 10px;
-  }
-  to {
-    translate: 0 -10px;
   }
 }
 
@@ -403,7 +340,118 @@ a:hover > .u {
 
 .marque {
   font-style: normal;
+  color: var(--encre);
+}
+
+/* ---------- Lien étiré : le titre du cartel couvre toute l'œuvre ----------
+   Un seul lien par bien (photo comprise) ; le contact du cartel passe
+   au-dessus. Le focus dessine le contour de toute l'œuvre. */
+.etire {
+  color: var(--encre);
+}
+
+.etire::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.etire:focus-visible {
+  outline: none;
+}
+
+.etire:focus-visible::after {
+  outline: 2px solid var(--grenat);
+  outline-offset: 6px;
+}
+
+/* ---------- Contact du cartel : visite, puis le numéro ---------- */
+.visite {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+.cartel .visite {
+  /* cartel au fer à droite (salle des biens) : --cote vaut end */
+  justify-self: var(--cote, start);
+  justify-items: var(--cote, start);
+}
+
+/* « Demander une visite  ou appeler » : une ligne, l'appel atténué
+   (sous 768 px, l'appel passe à la ligne, cible plus facile au doigt) */
+.visite:not(.visiteG) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: var(--cote, start);
+  column-gap: 0.5em;
+}
+
+.ouAppel {
+  color: var(--gris);
+  white-space: nowrap;
+  text-decoration-line: underline;
+  text-decoration-color: var(--filet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition:
+    color 0.25s var(--out),
+    text-decoration-color 0.25s var(--out);
+}
+
+.ouAppel:hover,
+.ouAppel:focus-visible {
   color: var(--grenat);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 767px) {
+  .visite:not(.visiteG) {
+    flex-direction: column;
+    align-items: var(--cote, start);
+    row-gap: 2px;
+  }
+}
+
+.telLien {
+  color: var(--encre);
+  white-space: nowrap;
+  text-decoration-line: underline;
+  text-decoration-color: var(--filet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color 0.25s var(--out);
+}
+
+.telLien:hover,
+.telLien:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.visiteG {
+  gap: 6px;
+  justify-items: stretch;
+  margin-top: 0;
+}
+
+.visiteG .btn {
+  height: 46px;
+}
+
+.appeler {
+  margin: 4px 0 0;
+  color: var(--gris);
+}
+
+.etat {
+  color: var(--gris);
+  font-size: 15px;
 }
 
 .voir {
@@ -412,6 +460,7 @@ a:hover > .u {
 }
 
 .oeuvre {
+  position: relative;
   cursor: pointer;
 }
 
@@ -591,18 +640,47 @@ a:hover > .u {
   }
 }
 
+@media (max-width: 899px) {
+  .navList .navRecent {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--filet);
+  }
+
+  .navList .navRecent a {
+    color: var(--encre);
+  }
+
+  .navRecentLab {
+    display: block;
+    font-size: 13px;
+    color: var(--gris);
+  }
+
+  .site[data-mur="grenat"] .navList .navRecent {
+    border-top-color: var(--filet-g);
+  }
+
+  .site[data-mur="grenat"] .navList .navRecent a {
+    color: var(--sur-g);
+  }
+
+  .site[data-mur="grenat"] .navRecentLab {
+    color: var(--sur-g-2);
+  }
+}
+
 @media (min-width: 900px) {
-  .navTel {
+  .navTel,
+  .navRecent {
     display: none;
   }
 }
 
-/* Fiche sous 900 px : la barre fixe « Demander une visite / Appeler »
+/* Fiche : la barre fixe « Demander une visite / Appeler »
    (data-barre-fixe) ne doit jamais recouvrir le pied. */
-@media (max-width: 899px) {
-  .site:has([data-barre-fixe]) .pied {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
+.site:has([data-barre-fixe]) .pied {
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 520px) {
@@ -629,10 +707,28 @@ a:hover > .u {
     opacity: 1;
     transform: none;
   }
+}
 
-  .flotte {
-    /* biome-ignore lint/complexity/noImportantStyles: aucune dérive en mouvement réduit */
-    animation: none !important;
-    translate: none;
-  }
+/* ---------- Cartel vide : le mur qui attend le prochain bien ---------- */
+.vide {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.videCadre {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  box-shadow: inset 0 0 0 1px var(--filet);
+}
+
+.videCartel {
+  max-width: 260px;
+  align-content: start;
+}
+
+.videLien {
+  margin-top: 10px;
+  justify-self: start;
 }

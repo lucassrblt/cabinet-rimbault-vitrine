@@ -27,7 +27,8 @@ export const PAGES: PageGalerie[] = [
     chemin: "/biens",
     // Fixtures : des ventes seulement, donc ni « louer » ni « location ».
     titre: "Nos biens à vendre à Asnières-sur-Seine | Cabinet Rimbault",
-    h1: /^Biens en vente\s*\d/,
+    // Le compte (« 5 biens, novembre 2026 ») est sous le h1, plus dedans.
+    h1: "Biens en vente",
   },
   {
     chemin: "/biens/10.131",

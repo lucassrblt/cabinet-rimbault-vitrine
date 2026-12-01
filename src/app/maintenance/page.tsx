@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { agency } from "@/lib/agency";
+import { polices } from "@/socle/polices";
 import s from "@/variantes/galerie/base.module.css";
-import { galerieFonts } from "@/variantes/galerie/fonts";
 import m from "@/variantes/galerie/maintenance.module.css";
 
 // Page de la porte de maintenance (`MAINTENANCE_MODE=on`), servie par
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function MaintenancePage() {
   return (
-    <div className={`${galerieFonts} ${s.site}`} data-mur="blanc">
+    <div className={`${polices} ${s.site}`} data-mur="blanc">
       <header className={`${s.w} ${s.g} ${s.nav}`}>
         <span className={s.brand}>{agency.name}</span>
         <a className={`${m.tel} ${s.num}`} href={agency.phone.href}>

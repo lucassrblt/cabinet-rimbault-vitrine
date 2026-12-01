@@ -2,6 +2,7 @@
 // en violets). La classe active est agrandie et cerclée d'encre ; les barres se
 // dessinent une fois, de A à G. Formulations des coûts : `energyCosts` (A29).
 import type { CSSProperties } from "react";
+import { frNode } from "@/components/owners/typo";
 import type { EnergyCosts, EnergyLabel } from "@/lib/property/energy";
 import s from "./base.module.css";
 import f from "./fiche.module.css";
@@ -64,6 +65,7 @@ export function Energie({
 }) {
   return (
     <section
+      id="energie"
       className={`${f.energie} ${s.num} ${className ?? ""}`}
       aria-labelledby="energie-t"
     >
@@ -79,8 +81,9 @@ export function Energie({
         label={ges}
       />
       <p className={f.legal}>
-        {costs.sentence}
-        {costs.note ? ` ${costs.note}` : null}
+        {frNode(
+          costs.note ? `${costs.sentence} ${costs.note}` : costs.sentence,
+        )}
       </p>
     </section>
   );

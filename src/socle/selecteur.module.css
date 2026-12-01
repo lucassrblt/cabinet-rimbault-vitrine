@@ -1,0 +1,44 @@
+/* Barre de présentation des trois sites : discrète, posée en bas à gauche,
+   aux couleurs de la marque. Elle n'existe pas en production. */
+.barre {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  z-index: 1000;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--encre);
+  box-shadow: 0 6px 24px rgba(42, 29, 26, 0.18);
+  font: 500 12px / 1 var(--sans);
+}
+
+.lien {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--sur-g);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lien:hover {
+  background: rgba(242, 233, 221, 0.12);
+}
+
+.lien[aria-current="page"] {
+  background: var(--mur);
+  color: var(--encre);
+}
+
+.lien:focus-visible {
+  outline: 2px solid var(--mur);
+  outline-offset: 2px;
+}
+
+@media print {
+  .barre {
+    display: none;
+  }
+}

@@ -1,0 +1,353 @@
+/* Formulaires du Registre : des lignes fines, comme les lignes du registre.
+   Libellés au-dessus, champ souligné d'un filet, erreur en grenat dessous. */
+
+.form {
+  display: grid;
+  gap: 18px;
+  max-width: 640px;
+}
+
+.titre {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.titre:focus {
+  outline: none;
+}
+
+.consigne {
+  margin: -10px 0 0;
+  color: var(--gris);
+  max-width: 56ch;
+}
+
+.deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+@media (max-width: 519px) {
+  .deux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--gris);
+  padding: 0;
+}
+
+.facultatif {
+  color: var(--gris);
+  opacity: 0.85;
+}
+
+.facultatif::before {
+  content: "·";
+  margin: 0 4px 0 2px;
+}
+
+.champ {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--filet);
+  border-radius: 0;
+  background: transparent;
+  color: var(--encre);
+  font: 400 15px / 1.4 var(--sans);
+  transition: border-color 0.2s var(--out);
+}
+
+.champ:hover {
+  border-bottom-color: var(--gris);
+}
+
+.form .champ:focus-visible,
+.form .champ:focus {
+  outline: none;
+  border-bottom: 1px solid var(--grenat);
+  box-shadow: 0 1px 0 0 var(--grenat);
+}
+
+.champ[aria-invalid="true"] {
+  border-bottom-color: var(--grenat);
+}
+
+.zone {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.court {
+  max-width: 200px;
+}
+
+.aide {
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.erreur {
+  font-size: 12px;
+  color: var(--grenat);
+  font-weight: 500;
+}
+
+/* Cases (créneaux, objet, oui/non) : pastilles rectangulaires à filet. */
+.groupe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.groupe:focus {
+  outline: none;
+}
+
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.caseChoix {
+  position: relative;
+  display: inline-flex;
+}
+
+.caseChoix input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.caseChoix span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--filet);
+  font-size: 13px;
+  color: var(--encre);
+  transition:
+    border-color 0.2s var(--out),
+    background-color 0.2s var(--out);
+}
+
+.caseChoix:hover span {
+  border-color: var(--gris);
+}
+
+.caseChoix input:checked + span {
+  border-color: var(--encre);
+  background: var(--creme);
+}
+
+.caseChoix input:checked + span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  background: var(--grenat);
+}
+
+.caseChoix input:focus-visible + span {
+  outline: 2px solid var(--grenat);
+  outline-offset: 2px;
+}
+
+/* Créneaux de visite : une grille 2 × 2 de colonnes égales. */
+.creneaux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px; /* même gouttière que les champs .deux */
+}
+
+.creneaux .caseChoix span {
+  width: 100%;
+}
+
+@media (max-width: 359px) {
+  .creneaux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Accord RGPD */
+.accord {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: start;
+  font-size: 12px;
+  color: var(--gris);
+  line-height: 1.5;
+}
+
+.accord input {
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--grenat);
+}
+
+.accord .erreur {
+  grid-column: 2;
+}
+
+.envoi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.ou {
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.resume {
+  padding: 12px 14px;
+  border-left: 2px solid var(--grenat);
+  background: var(--poudre);
+  font-size: 13px;
+}
+
+.resume:focus {
+  outline: 2px solid var(--grenat);
+  outline-offset: 2px;
+}
+
+.resume p {
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+
+.resume ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.echec {
+  padding: 12px 14px;
+  border-left: 2px solid var(--grenat);
+  background: var(--poudre);
+  font-size: 13px;
+}
+
+.piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.merci {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.merci p {
+  margin: 0;
+  color: var(--gris);
+}
+
+.horaires {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.horaires div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+}
+
+.horaires dt {
+  color: var(--gris);
+}
+
+.horaires dd {
+  margin: 0;
+}
+
+/* Bien cité (page Contact) */
+.cite {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-block: 1px solid var(--filet);
+}
+
+.citePhoto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--creme);
+}
+
+.citePhoto img {
+  object-fit: cover;
+}
+
+.citeTexte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Alerte : une ligne au repos */
+.alerte {
+  max-width: none;
+}
+
+.alerteTete {
+  display: grid;
+  gap: 4px;
+}
+
+.alerteTete .consigne {
+  margin: 0;
+}
+
+.alerteLigne {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.alerteLigne .ligne {
+  flex: 1;
+}
+
+.alerteSuite {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+}

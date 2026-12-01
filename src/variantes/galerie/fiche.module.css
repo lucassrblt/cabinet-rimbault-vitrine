@@ -1,5 +1,6 @@
-/* Fiche : la photo au mur, le cartel détaillé, puis la zone d'onglets dont
-   le mur change de couleur. Étiquettes DPE et GES sur l'échelle 2021. */
+/* Fiche : la photo au mur, le cartel détaillé (collant sur desktop), puis
+   la description, les pièces et la copropriété, l'énergie, toujours
+   visibles. Étiquettes DPE et GES sur l'échelle 2021. */
 
 .fiche {
   flex: 1 0 auto;
@@ -24,7 +25,7 @@
 
 .mur {
   padding-top: 72px;
-  align-items: end;
+  align-items: start;
 }
 
 /* ---------- Galerie ---------- */
@@ -116,13 +117,26 @@
   display: none;
 }
 
-/* ---------- Cartel détaillé ---------- */
-.cartelD {
+/* ---------- Cartel détaillé ----------
+   Sur desktop, sa colonne court le long de la photo, de la description, des
+   pièces et de l'énergie (lignes 1 à 4, en sous-grille) : le cartel s'ouvre
+   calé au bas de la photo, à hauteur d'œil, puis reste à portée. */
+.colonne {
   grid-column: 10 / 13;
+  grid-row: 1 / 5;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.cartelD {
+  grid-row: 1;
+  align-self: end;
+  position: sticky;
+  top: 24px;
   display: grid;
   gap: 14px;
   align-content: end;
-  padding-bottom: 46px;
   min-width: 0;
 }
 
@@ -209,123 +223,137 @@
   margin-top: 4px;
 }
 
-/* ---------- Onglets : le mur change de couleur ---------- */
-.tabzone {
-  margin-top: 112px;
-  padding-bottom: 64px;
-  background-color: var(--mur);
-  background-image: var(--grain);
-  transition: background-color 0.55s var(--out);
-}
-
-.tabzone[data-bg="creme"] {
-  background-color: var(--creme);
-}
-
-.tabzone[data-bg="poudre"] {
-  background-color: var(--poudre);
-}
-
-.tabgrid {
-  grid-template-rows: auto 1fr;
-}
-
-.tabs {
-  grid-column: 1 / 8;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 30px;
-  padding-top: 28px;
-  min-height: 76px;
+/* ---------- Description, pièces et copropriété ---------- */
+.bloc {
+  grid-column: 1 / 9;
+  min-width: 0;
+  padding-top: 22px;
   border-top: 1px solid var(--filet);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: var(--col-gap);
+  scroll-margin-top: 24px;
 }
 
-.tabs button {
-  position: relative;
-  font: inherit;
-  color: var(--gris);
-  background: none;
-  border: 0;
-  padding: 0 0 4px;
-  align-self: start;
-  cursor: pointer;
-  transition: color 0.3s;
-}
-
-.tabs button::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--encre);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s var(--io);
-}
-
-.court {
-  display: none;
-}
-
-.tabs button:hover,
-.tabs button[aria-selected="true"] {
-  color: var(--encre);
-}
-
-.tabs button[aria-selected="true"]::after {
-  transform: scaleX(1);
-}
-
-.panels {
-  grid-column: 1 / 8;
+.description {
   grid-row: 2;
-  min-height: 150px;
+  margin-top: 96px;
 }
 
-.panel {
-  transition: opacity 0.4s var(--out);
+.pieces {
+  grid-row: 3;
+  margin-top: 72px;
 }
 
-.panel:focus-visible {
-  outline-offset: 8px;
+/* Sans photo en ligne : la description monte à la place de la photo, le
+   cartel s'ouvre en haut de sa colonne, les lignes remontent d'un cran. */
+@media (min-width: 900px) {
+  .mur[data-sans-photo] .colonne {
+    grid-row: 1 / 4;
+  }
+
+  .mur[data-sans-photo] .cartelD {
+    align-self: start;
+  }
+
+  .mur[data-sans-photo] .description {
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .mur[data-sans-photo] .pieces {
+    grid-row: 2;
+  }
+
+  .mur[data-sans-photo] .energieBloc.energieBloc {
+    grid-row: 3;
+  }
 }
 
-.panel[data-out] {
-  opacity: 0;
+.blocTete {
+  min-width: 0;
+}
+
+/* fiche sans photo en ligne : sous « Description », la visite */
+.surPlace {
+  margin: 0 0 16px;
+  max-width: 24ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gris);
+  text-wrap: pretty;
+}
+
+.surPlace a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.blocT {
+  margin: 0 0 16px;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--gris);
 }
 
 .texte p {
   margin: 0 0 12px;
   max-width: 60ch;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.6;
   font-weight: 300;
   text-wrap: pretty;
 }
 
 .caract {
-  max-width: 460px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 40px;
+  align-items: start;
 }
 
 .caract h3 {
-  margin: 28px 0 8px;
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0 8px;
   font-weight: 400;
   font-size: 15px;
   color: var(--gris);
+}
+
+.caract > .specs:first-child {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.caract h3 + .specs {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .caract .specs > div {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.ctasRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+.energieBloc.energieBloc {
+  grid-column: 1 / 9;
+  grid-row: 4;
+  margin-top: 72px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  padding-top: 22px;
+}
+
+.energieBloc h2,
+.energieBloc .legal {
+  grid-column: 1 / -1;
+}
+
+.suite {
+  padding-top: 72px;
+  padding-bottom: 64px;
 }
 
 /* ---------- Étiquettes énergie (échelle 2021) ---------- */
@@ -381,7 +409,7 @@
   padding-left: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: #1d1d1d;
+  color: var(--encre);
   transform-origin: left;
   transition: transform 0.4s var(--out);
   transition-delay: calc(var(--k) * 30ms);
@@ -426,6 +454,11 @@
   line-height: 1.5;
   margin: 0;
   max-width: 48ch;
+}
+
+.legal sup {
+  font-size: 0.7em;
+  line-height: 0;
 }
 
 .b[data-k="dpe1"] {
@@ -495,7 +528,8 @@
 /* ---------- Visiter ce bien ---------- */
 .contact {
   padding-top: 56px;
-  align-items: end;
+  /* titre, texte et numéro sur la même ligne de base */
+  align-items: baseline;
 }
 
 .contact h2 {
@@ -514,18 +548,137 @@
   max-width: 48ch;
 }
 
-.tel {
+.telBloc {
   grid-column: 10 / 13;
   justify-self: end;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: 22px;
-  color: var(--grenat);
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+/* le bouton « Demander une visite », puis le numéro */
+.telBloc > a:first-child {
+  margin-bottom: 6px;
+}
+
+/* ---------- Barre basse : prix, visite, numéro ---------- */
+.barre {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background-color: var(--mur);
+  background-image: var(--grain);
+  border-top: 1px solid var(--filet);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s var(--out),
+    visibility 0s linear 0.3s;
+}
+
+.barre[data-passe] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.3s var(--out),
+    visibility 0s;
+}
+
+.barreIn {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  padding-block: 10px;
+}
+
+.barreBien {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
-.mCta {
-  display: none;
+.barreRef {
+  color: var(--gris);
+}
+
+.barreTitre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barrePrix {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 19px;
+}
+
+.barreBtn {
+  flex: none;
+}
+
+.barreTel {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--encre);
+}
+
+.barreTel svg {
+  color: var(--grenat);
+}
+
+/* ---------- Ancres sous le prix ---------- */
+.ancres {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 15px;
+}
+
+.ancres a {
+  color: var(--gris);
+  text-decoration-line: underline;
+  text-decoration-color: var(--filet);
+  text-underline-offset: 0.28em;
+  transition:
+    color 0.25s,
+    text-decoration-color 0.25s;
+}
+
+.ancres a:hover,
+.ancres a:focus-visible {
+  color: var(--encre);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Suite du parcours : alerte, autres biens ---------- */
+.alerte {
+  padding-top: 40px;
+  font-size: 15px;
+  color: var(--gris);
+}
+
+.autres {
+  padding-top: 88px;
+}
+
+.mur,
+.energie,
+.contact {
+  scroll-margin-top: 24px;
 }
 
 .erreur {
@@ -537,6 +690,10 @@
   font-family: var(--serif);
   font-weight: 300;
   font-size: 25px;
+}
+
+.court {
+  display: none;
 }
 
 @media (max-width: 419px) {
@@ -554,8 +711,32 @@
     grid-column: 1 / 8;
   }
 
-  .cartelD {
+  .colonne {
     grid-column: 9 / 13;
+  }
+
+  .bloc,
+  .energieBloc.energieBloc {
+    grid-column: 1 / 8;
+  }
+
+  .bloc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caract {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caract > .specs:first-child,
+  .caract h3,
+  .caract h3 + .specs {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .caract h3 {
+    margin-top: 28px;
   }
 }
 
@@ -577,9 +758,51 @@
     row-gap: 40px;
   }
 
+  .colonne {
+    display: contents;
+  }
+
   .gal,
-  .cartelD {
+  .cartelD,
+  .bloc,
+  .energieBloc.energieBloc {
     grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .cartelD {
+    position: static;
+  }
+
+  .bloc {
+    margin-top: 24px;
+    padding-top: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caract {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caract > .specs:first-child,
+  .caract h3,
+  .caract h3 + .specs {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .caract h3 {
+    margin-top: 28px;
+  }
+
+  .energieBloc.energieBloc {
+    margin-top: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 18px;
+  }
+
+  .suite {
+    padding-top: 56px;
   }
 
   .gal {
@@ -627,68 +850,57 @@
     display: none;
   }
 
-  .tabzone {
-    margin-top: 64px;
-  }
-
-  .tabgrid {
-    grid-template-rows: none;
-  }
-
-  .tabs,
-  .panels,
-  .energie {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-
-  .tabs {
-    gap: 8px 22px;
-    padding-top: 20px;
-    min-height: 0;
-    padding-bottom: 20px;
-  }
-
-  .tabs button {
-    white-space: nowrap;
-  }
-
-  .energie {
-    margin-top: 40px;
-    padding-top: 20px;
-  }
-
   .contact {
     row-gap: 10px;
   }
 
   .contact h2,
   .contact p,
-  .tel {
+  .telBloc {
     grid-column: 1 / -1;
     justify-self: start;
   }
 
-  .mCta {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
-    background-color: var(--mur);
-    border-top: 1px solid var(--filet);
+  .telBloc {
+    justify-items: start;
   }
 
-  .mCta > * {
+  .barre {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .barreIn {
+    gap: 10px;
+    padding-inline: 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* Démonstration seulement : le sélecteur de versions (socle) est posé en
+     bas de l'écran ; la barre se lève au-dessus pour rester utilisable. */
+  body:has(nav[aria-label="Versions du site"]) .barreIn {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .barreRef,
+  .barreTitre,
+  .barreNum {
+    display: none;
+  }
+
+  .barreBtn {
     flex: 1;
     height: 46px;
   }
 
-  .mCta > :last-child {
-    flex: 0 0 38%;
-    background: var(--mur);
+  .barreTel {
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    box-shadow: inset 0 0 0 1px var(--grenat);
+  }
+
+  .autres {
+    padding-top: 80px;
   }
 }

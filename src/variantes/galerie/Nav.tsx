@@ -2,14 +2,24 @@
 
 // En-tête : marque, cinq liens, téléphone. Sur mobile, un bouton « Menu »
 // déplie la liste (fermée à chaque changement de page) ; un bouton d'appel
-// (icône téléphone) le précède.
+// (icône téléphone) le précède ; sous les liens, le bien à l'affiche (celui
+// qui ouvre l'accueil), à portée du pouce. Sur desktop, le numéro porte l'état d'ouverture du jour
+// (horaires confirmés d'`agency.ts`).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { agency } from "@/lib/agency";
 import s from "./base.module.css";
+import { EtatOuverture } from "./EtatOuverture";
 
-export function Nav({ count }: { count: number | null }) {
+export function Nav({
+  count,
+  affiche,
+}: {
+  count: number | null;
+  /** Le bien à l'affiche (celui qui ouvre l'accueil), au bas du menu mobile. */
+  affiche: { href: string; reference: string; prix: string } | null;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -113,11 +123,21 @@ export function Nav({ count }: { count: number | null }) {
               {agency.phone.display}
             </a>
           </li>
+          {affiche ? (
+            <li className={`${s.navRecent} ${s.num}`}>
+              <Link href={affiche.href}>
+                <span className={s.navRecentLab}>À l’affiche</span>
+                réf. {affiche.reference}
+                {affiche.prix ? `, ${affiche.prix}` : ""}
+              </Link>
+            </li>
+          ) : null}
         </ul>
       </nav>
-      <a className={`${s.tel} ${s.num}`} href={agency.phone.href}>
-        {agency.phone.display}
-      </a>
+      <div className={`${s.tel} ${s.num}`}>
+        <a href={agency.phone.href}>{agency.phone.display}</a>
+        <EtatOuverture forme="court" />
+      </div>
     </header>
   );
 }

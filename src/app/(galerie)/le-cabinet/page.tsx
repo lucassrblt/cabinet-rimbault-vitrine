@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { agency } from "@/lib/agency";
+import { pickReviews, typesetQuote } from "@/components/agency/reviewExcerpt";
+import { agency, commitments } from "@/lib/agency";
+import { getGoogleReviews } from "@/lib/reviews/google";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { avisGoogle } from "@/socle/donnees";
+import { DEROULE, ESTIMATION, VENDRE } from "@/socle/vendre";
 import s from "@/variantes/galerie/base.module.css";
 import c from "@/variantes/galerie/cabinet.module.css";
-import { avisGoogle } from "@/variantes/galerie/data";
-import { Note } from "@/variantes/galerie/Note";
 
-// Le cabinet : le seul mur grenat du site. La devanture en vraie couleur dans
-// un passe-partout crème, son cartel, le texte de salle en serif, puis trois
-// repères (depuis 2009, la note Google, un avis).
+// Le cabinet : le seul mur grenat du site, lu comme le texte d'une salle
+// d'exposition. La devanture en vraie couleur dans un passe-partout crème et
+// son cartel ; le texte de salle (h1, une phrase serif : « Au 117 boulevard
+// Voltaire depuis 2009 ») ; la méthode en une ligne (ses six étapes, le
+// détail sur /vendre) ; le périmètre (engagement d'`agency.ts`) ; trois avis Google
+// complets, le premier seul en serif, les deux autres en petit, la note en
+// cartel ; les honoraires en lien. Rien n'est inventé :
+// sans avis lisibles, la section n'affiche que la note et le lien Google.
 
 export const metadata: Metadata = pageMetadata({
   title:
@@ -22,25 +29,34 @@ export const metadata: Metadata = pageMetadata({
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
-/** Premier avis réel s'il est disponible, coupé à la fin d'une phrase. */
-function extrait(text: string, max = 140): string {
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "));
-  return end > 40 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
-}
+/** « 01 », « 02 »… */
+/** Un avis cité d'un seul tenant : ses sauts de ligne deviennent des espaces. */
+const unSeulParagraphe = (texte: string) =>
+  texte.trim().replace(/\s*\n+\s*/g, " ");
+
+const rang = (k: number) => String(k + 1).padStart(2, "0");
 
 export default async function CabinetGalerie() {
-  const { note, nombre, avis } = await avisGoogle();
+  const [{ note, nombre }, google] = await Promise.all([
+    avisGoogle(),
+    getGoogleReviews(),
+  ]);
+  const avis = google ? pickReviews(google.reviews, 3) : [];
+  const avisHref =
+    google?.sourceUrl || agency.google.profileUrl || agency.google.href;
+  // « Un périmètre que nous connaissons rue par rue. » (agency.ts)
+  const perimetre = commitments[2];
+  const { street, city } = agency.address;
 
   return (
     <div className={c.cab}>
+      {/* La devanture, son cartel, le texte de salle */}
       <div className={`${s.w} ${s.g} ${c.accro}`} data-rv>
         <div className={`${c.cadre} ${s.fade}`}>
           <div className={`${s.ph} ${c.photo}`}>
             <Image
               src="/devanture.jpg"
-              alt={`La devanture grenat du cabinet, ${agency.address.street}`}
+              alt={`La devanture grenat du cabinet, ${street}`}
               fill
               sizes="(min-width: 900px) 28vw, 80vw"
               loading="eager"
@@ -52,20 +68,17 @@ export default async function CabinetGalerie() {
             La devanture
           </span>
           <span className={s.up} style={i(2)}>
-            {agency.address.street}, {agency.address.city}
+            {street}, {city}
           </span>
-          <span className={s.up} style={i(3)}>
-            Photographie provisoire{" "}
-            <span className={s.tbc}>[nouvelle prise de vue à prévoir]</span>
-          </span>
+          {/* Photographie provisoire : nouvelle prise de vue à prévoir
+              (note de travail, non affichée). */}
         </div>
         <div className={c.texte}>
           <h1 className={s.up} style={i(1)}>
             Le cabinet
           </h1>
-          <p className={s.up} style={i(2)}>
-            Depuis {agency.since}, le cabinet occupe la devanture grenat du{" "}
-            {agency.address.street}, à {agency.address.city}.
+          <p className={`${c.phrase} ${s.up}`} style={i(2)}>
+            Au {street} depuis {agency.since}.
           </p>
           <p className={s.up} style={i(3)}>
             Agent immobilier indépendant, nous ne présentons jamais plus d’une
@@ -73,55 +86,141 @@ export default async function CabinetGalerie() {
             décrit par nous, et c’est encore nous qui ouvrons la porte le jour
             de la visite.
           </p>
-          <p className={s.up} style={i(4)}>
-            Si vous vendez, venez en parler au cabinet
-            {agency.hoursConfirmed ? (
-              "."
-            ) : (
-              <>
-                {" "}
-                <span className={s.tbc}>[horaires à confirmer]</span>.
-              </>
-            )}
-          </p>
         </div>
       </div>
 
-      <div className={`${s.w} ${s.g} ${s.num} ${c.faits}`} data-rv>
-        <div className={s.up}>
-          <b>{agency.since}</b>
-          au {agency.address.street}
+      {/* La méthode, de l'estimation au notaire */}
+      <section
+        className={`${s.w} ${s.g} ${c.section}`}
+        aria-labelledby="methode-t"
+        data-rv
+      >
+        <div className={c.sectionT}>
+          <h2 id="methode-t" className={s.up}>
+            Notre méthode, de l’estimation au notaire
+          </h2>
         </div>
-        <div className={s.up} style={i(1)}>
-          <b>
-            <Note value={note} />
-            /5
-          </b>
-          <a href={agency.google.href} target="_blank" rel="noopener">
-            sur Google, {nombre} avis
-          </a>
-        </div>
-        <div className={s.up} style={i(2)}>
-          {avis ? (
-            <figure className={c.avis}>
-              <blockquote>
-                <q>{extrait(avis.text)}</q>
-              </blockquote>
-              <figcaption>{avis.authorName}, sur Google</figcaption>
-            </figure>
-          ) : (
-            <figure className={c.avis}>
-              <blockquote>
-                <q>Des visites préparées, des réponses le jour même.</q>
-              </blockquote>
-              <figcaption className={s.tbc}>[avis exemple]</figcaption>
-            </figure>
-          )}
-          <Link className={s.u} href="/vendre">
-            Nous confier votre bien
+        {/* Une ligne seulement : le détail des six étapes est sur /vendre
+            (une page par rôle, aucun texte répété). */}
+        <div className={c.perimetre}>
+          <ol className={`${c.communes} ${c.etapesLigne} ${s.num} ${s.up}`}>
+            {DEROULE.map((e, k) => (
+              <li key={e.titre}>
+                <span className={c.rang} aria-hidden>
+                  {rang(k)}
+                </span>{" "}
+                {e.titre}
+              </li>
+            ))}
+          </ol>
+          <Link className={`${s.u} ${s.up}`} style={i(1)} href={VENDRE}>
+            Le détail de chaque étape : vendre avec nous
           </Link>
         </div>
-      </div>
+      </section>
+
+      {/* Le périmètre */}
+      <section
+        className={`${s.w} ${s.g} ${c.section}`}
+        aria-labelledby="perimetre-t"
+        data-rv
+      >
+        <div className={c.sectionT}>
+          <h2 id="perimetre-t" className={s.up}>
+            Notre périmètre
+          </h2>
+        </div>
+        <div className={c.perimetre}>
+          <p className={`${c.perimetreT} ${s.up}`}>{perimetre.title}</p>
+          <p className={s.up} style={i(1)}>
+            {perimetre.text}
+          </p>
+          {agency.sector?.length ? (
+            <ul className={`${c.communes} ${s.up}`} style={i(2)}>
+              {agency.sector.map((commune) => (
+                <li key={commune}>{commune}</li>
+              ))}
+            </ul>
+          ) : null}
+          <Link className={`${s.u} ${s.up}`} style={i(2)} href={ESTIMATION}>
+            Faire estimer votre bien
+          </Link>
+        </div>
+      </section>
+
+      {/* Les avis : trois avis complets, la note en cartel */}
+      <section
+        className={`${s.w} ${s.g} ${c.section}`}
+        aria-labelledby="avis-t"
+        data-rv
+      >
+        <div className={c.sectionT}>
+          <h2 id="avis-t" className={s.up}>
+            Ce que disent nos clients
+          </h2>
+          <p
+            className={`${s.cartel} ${s.num} ${c.noteCartel} ${s.up}`}
+            style={i(1)}
+          >
+            <span className={c.note}>{note} sur 5</span>
+            <span>
+              Note moyenne sur Google,{" "}
+              {new Intl.NumberFormat("fr-FR").format(nombre)} avis
+            </span>
+            <a className={s.u} href={avisHref} target="_blank" rel="noopener">
+              Lire tous les avis sur Google
+            </a>
+          </p>
+        </div>
+        {avis.length ? (
+          <ul className={c.avis}>
+            {avis.map((r, k) => (
+              <li key={r.id} className={s.up} style={i(k + 1)}>
+                <figure>
+                  <blockquote>
+                    <p>« {typesetQuote(unSeulParagraphe(r.text))} »</p>
+                  </blockquote>
+                  <figcaption className={s.num}>
+                    {r.authorName}, {r.rating} sur 5
+                    {r.relativeTime ? `, ${r.relativeTime}` : ""}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      {/* Les honoraires, et venir au cabinet */}
+      <section
+        className={`${s.w} ${s.g} ${c.section} ${c.fin}`}
+        aria-labelledby="honoraires-t"
+        data-rv
+      >
+        <div className={c.sectionT}>
+          <h2 id="honoraires-t" className={s.up}>
+            Honoraires
+          </h2>
+        </div>
+        <div className={c.perimetre}>
+          <p className={s.up}>
+            Nos honoraires de vente et de location sont publiés dans notre
+            barème ; ceux de chaque bien sont indiqués sur sa fiche, à côté du
+            prix.
+          </p>
+          <Link className={`${s.u} ${s.up}`} style={i(1)} href="/honoraires">
+            Consulter le barème des honoraires
+          </Link>
+        </div>
+        <div className={`${c.venir} ${s.num} ${s.up}`} style={i(2)}>
+          <a className={c.tel} href={agency.phone.href}>
+            {agency.phone.display}
+          </a>
+          <Link className={s.u} href="/contact">
+            Nous écrire
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

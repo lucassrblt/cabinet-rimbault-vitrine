@@ -1,0 +1,523 @@
+/* ==========================================================================
+   La Vitrine : socle de l'habillage (mur, en-tête, pied, boutons, cartels).
+   Couleurs et polices : uniquement `src/socle/marque.css`. Le grenat sert
+   l'action principale, les liens et le pied (l'enseigne du boulevard), jamais
+   les photos. Typo petite : 13 px pour l'interface, 15 px pour le texte, un
+   seul élément agrandi par écran (le prix, en Newsreader).
+   ========================================================================== */
+
+.site {
+  /* gouttière latérale : 16 px à 320, 56 px au-delà de 1400 */
+  --marge: clamp(16px, 4vw, 56px);
+  --entete: 64px;
+  /* barre de contact fixe (accueil, fiche) */
+  --barre: 76px;
+  /* barre de présentation des trois sites (démonstration seulement) */
+  --demo: 0px;
+
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mur);
+  color: var(--encre);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* La barre de présentation (SelecteurVersion) est posée en bas de l'écran :
+   en démonstration (`data-demo`, posé par l'en-tête), la barre de contact
+   et le pied montent d'autant. */
+.site[data-demo] {
+  --demo: 60px;
+}
+
+@media (max-width: 759px) {
+  .site {
+    --entete: 56px;
+    --barre: 60px;
+  }
+}
+
+/* Téléphone tourné (paysage) : une barre basse, la photo garde l'écran. */
+@media (max-height: 500px) and (min-width: 760px) {
+  .site {
+    --barre: 52px;
+  }
+}
+
+:where(.site) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--grenat);
+  outline-offset: 3px;
+}
+
+.site ::selection {
+  background: var(--poudre);
+  color: var(--grenat-2);
+}
+
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.evitement:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 10px 14px;
+  background: var(--encre);
+  color: var(--mur);
+  font-size: 13px;
+}
+
+.w {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--marge);
+}
+
+/* ---------- Petites capitales des repères (réf., compteur, rubriques) ---------- */
+.rep {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Liens et boutons ---------- */
+.u {
+  color: var(--grenat);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-thickness 0.2s var(--out);
+}
+
+.u:hover,
+.u:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+button.u {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--grenat);
+  background: var(--grenat);
+  color: var(--sur-g);
+  font: 500 13px / 1.2 var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--out),
+    border-color 0.2s var(--out);
+}
+
+.btn:hover {
+  background: var(--grenat-2);
+  border-color: var(--grenat-2);
+}
+
+.btn[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.contour {
+  background: transparent;
+  border-color: var(--encre);
+  color: var(--encre);
+}
+
+.contour:hover {
+  background: var(--creme);
+  border-color: var(--encre);
+}
+
+/* ---------- Photo : vraie couleur, rien dessus, au plus un fondu ---------- */
+.photo {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--creme);
+}
+
+.photo img,
+.fixe img {
+  object-fit: cover;
+}
+
+/* Image fixe (devanture, vignette) : vraie couleur, sans fondu. */
+.fixe {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--creme);
+}
+
+/* Le fondu n'existe qu'avec JavaScript (sinon l'image resterait cachée). */
+.site[data-js] .photo img {
+  opacity: 0;
+  transition: opacity 0.45s var(--out);
+}
+
+.site[data-js] .photo[data-pret] img {
+  opacity: 1;
+}
+
+/* Fichier introuvable : le cadre reste vide, sans icône d'image cassée. */
+.photo[data-echec] img {
+  visibility: hidden;
+}
+
+/* Bien sans photo : un état voulu (référence en grand, « Photos à venir »),
+   sans filet, pour ne pas se confondre avec la place libre de la vitrine. */
+.sansPhoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(10px, 2vw, 24px);
+  overflow: hidden;
+  background-color: var(--creme);
+  text-align: center;
+}
+
+.sansPhotoRef {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(48px, 7vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--gris);
+}
+
+/* ---------- En-tête ---------- */
+.entete {
+  position: relative;
+  z-index: 20;
+  height: var(--entete);
+  background: var(--mur);
+}
+
+.enteteIn {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.marque {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  margin-right: auto;
+}
+
+.marqueNom {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.marqueSous {
+  margin-top: 3px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.nav {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+}
+
+.nav a {
+  position: relative;
+  padding-block: 6px;
+  color: var(--gris);
+  transition: color 0.2s var(--out);
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--encre);
+}
+
+.nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--grenat);
+}
+
+.tel {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tel:hover {
+  color: var(--grenat);
+}
+
+.menuBouton {
+  display: none;
+}
+
+.menu {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .nav {
+    display: none;
+  }
+
+  .enteteIn {
+    gap: 16px;
+  }
+
+  .menuBouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0 0 4px;
+    border: 0;
+    background: none;
+    color: var(--encre);
+    font: 500 13px / 1 var(--sans);
+    cursor: pointer;
+  }
+
+  .menu[data-ouvert] {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--entete);
+    padding: 8px var(--marge) 28px;
+    background: var(--mur);
+    border-bottom: 1px solid var(--filet);
+    animation: apparait 0.25s var(--out);
+  }
+
+  .menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border-bottom: 1px solid var(--filet);
+    font-size: 17px;
+  }
+
+  .menu a[aria-current="page"] {
+    color: var(--grenat);
+  }
+}
+
+@media (max-width: 379px) {
+  .marqueSous {
+    display: none;
+  }
+}
+
+/* ---------- Pied : l'enseigne du 117 boulevard Voltaire ---------- */
+.pied {
+  margin-top: auto;
+  padding: 72px 0 calc(32px + var(--demo));
+  background: var(--grenat);
+  color: var(--sur-g);
+  font-size: 13px;
+}
+
+.pied :focus-visible {
+  outline-color: var(--sur-g);
+}
+
+.pied .u {
+  color: var(--sur-g);
+}
+
+.enseigne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--filet-g);
+}
+
+.enseigneNom {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(30px, 5.2vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.enseigneSous {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 17px;
+  color: var(--sur-g-2);
+}
+
+.piedCols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  padding-block: 36px;
+}
+
+.piedCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.piedTitre {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sur-g-2);
+}
+
+.piedTel {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.piedHoraires {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+}
+
+.piedHoraires dt,
+.piedHoraires dd {
+  margin: 0;
+}
+
+.piedHoraires dd {
+  color: var(--sur-g-2);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--filet-g);
+  font-size: 12px;
+  color: var(--sur-g-2);
+}
+
+@media (max-width: 899px) {
+  .piedCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .pied {
+    padding-top: 48px;
+  }
+
+  .piedCols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+/* Une barre fixe en bas de page ne recouvre jamais le pied. */
+.site:has([data-barre]) .pied {
+  padding-bottom: calc(32px + var(--barre) + var(--demo));
+}
+
+/* ---------- Apparition, une fois ---------- */
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: mouvement réduit, partout */
+    transition-duration: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: mouvement réduit, partout */
+    animation-duration: 0s !important;
+  }
+}

@@ -38,44 +38,54 @@ test.afterEach(async ({ request }) => {
   await mock.scenario(request, "default");
 });
 
+// Lignes de la liste : le lien vers la fiche. Chaque ligne porte aussi un
+// lien « Visite » (vers /contact?ref=…), écarté ici.
 const liste = (page: Page) =>
-  page.getByRole("region", { name: "Liste des biens" }).getByRole("link");
+  page
+    .getByRole("region", { name: "Liste des biens" })
+    .locator('a[href^="/biens/"]');
+
+// Avec cinq biens, la salle n'a que le mur (la liste n'apparaît qu'au-delà
+// de huit biens) : chaque bien y est une œuvre (article nommé par son titre
+// et sa référence), avec un seul lien vers sa fiche. Les biens dont les
+// photos sont en ligne passent devant : l'ordre n'est pas vérifié ici.
+const oeuvre = (page: Page, reference: string) =>
+  page.getByRole("article", {
+    name: new RegExp(`Réf\\. ${reference.replace(".", "\\.")}$`),
+  });
 
 test("salle des biens : références, prix et surfaces du mock", async ({
   page,
 }) => {
   await page.goto("/biens");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    `${VISIBLES.length} biens`,
+  // Le compte est dans le paragraphe qui suit le h1 (plus dans le titre).
+  await expect(page.getByRole("main")).toContainText(
+    `${VISIBLES.length} biens,`,
   );
-  const lignes = liste(page);
-  await expect(lignes).toHaveCount(VISIBLES.length);
+  await expect(
+    page.getByRole("region", { name: "Liste des biens" }),
+  ).toHaveCount(0);
 
-  for (const [k, bien] of VISIBLES.entries()) {
-    const ligne = lignes.nth(k);
-    const texte = espaces((await ligne.textContent()) ?? "");
-    expect(texte, `ligne ${k + 1}`).toContain(bien.reference);
+  for (const bien of VISIBLES) {
+    const o = oeuvre(page, bien.reference);
+    await expect(o, bien.reference).toHaveCount(1);
+    const texte = espaces((await o.textContent()) ?? "");
     expect(texte).toContain(
       `${nombre.format(bien.finance.price)} €`.replace(/\s/g, " "),
     );
     expect(texte).toContain(
       `${nombre.format(bien.characteristics.surface)} m²`,
     );
-    await expect(ligne).toHaveAttribute("href", `/biens/${bien.reference}`);
-  }
-
-  // Chaque bien est aussi accroché au mur, avec un lien vers sa fiche.
-  for (const bien of VISIBLES) {
     await expect(
       page.locator(`main a[href="/biens/${bien.reference}"]`),
-    ).toHaveCount(2);
+    ).toHaveCount(1);
   }
 });
 
 test("salle des biens : le lien mène à la fiche", async ({ page }) => {
   await page.goto("/biens");
   await hydrate(page.getByRole("banner"));
-  await liste(page).filter({ hasText: "10.131" }).click();
+  await page.locator('main a[href="/biens/10.131"]').click();
   await expect(page).toHaveURL(/\/biens\/10\.131$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Appartement 2 pièces",
@@ -100,8 +110,13 @@ test("fiche : prix, DPE, GES et galerie photo (clic et clavier)", async ({
     energie.getByRole("img", { name: /\(GES\) : Classe B, 6 kg/ }),
   ).toBeVisible();
 
-  // Galerie : quatre photos. Le bouton « Photo suivante » est sur la grande
-  // photo (desktop et mobile) ; son nom annonce la photo qu'il affichera.
+  // Galerie : quatre photos. La fiche ne montre que les photos présentes
+  // dans le stockage (vérifiées côté serveur, comme au mur) : celles de
+  // 10.131 n'y sont plus (400), la galerie est donc éprouvée sur 10.130,
+  // dont les quatre photos sont en ligne. Le bouton « Photo suivante » est
+  // sur la grande photo (desktop et mobile) ; son nom annonce la photo qu'il
+  // affichera.
+  await page.goto("/biens/10.130");
   const suivante = page.getByRole("button", { name: /^Photo suivante/ });
   await expect(suivante).toHaveAccessibleName("Photo suivante, 2 sur 4");
   await hydrate(suivante);
@@ -127,7 +142,8 @@ test("fiche : prix, DPE, GES et galerie photo (clic et clavier)", async ({
 
 test("fiche : vignettes (desktop)", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Vignettes masquées sous 900 px");
-  await page.goto("/biens/10.131");
+  // 10.130 : ses quatre photos sont en ligne (voir le test précédent).
+  await page.goto("/biens/10.130");
   const vignette3 = page.getByRole("button", { name: "Photo 3 sur 4" });
   await hydrate(vignette3);
   await vignette3.click();
@@ -168,9 +184,7 @@ test("scénario n12 : douze biens accrochés et listés", async ({
 }) => {
   await mock.scenario(request, "n12");
   await page.goto("/biens");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "12 biens",
-  );
+  await expect(page.getByRole("main")).toContainText("12 biens,");
   await expect(liste(page)).toHaveCount(12);
   await expect(
     liste(page).filter({ hasText: "09.345-c6" }).first(),

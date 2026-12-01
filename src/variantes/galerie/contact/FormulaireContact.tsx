@@ -10,79 +10,30 @@
 // - Sans JavaScript : envoi par `action`, champ référence ouvert par la CSS (:has).
 // - Bien cité depuis une fiche (`?ref=`) : sa vignette tient lieu de champ
 //   « Référence du bien », envoyé en champ caché.
+// - « Rappelez-moi plutôt » : un moment préféré, écrit dans le message (pas
+//   d'agenda en ligne, aucun champ nouveau pour l'API).
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  type FormEvent,
-  type ReactNode,
-  startTransition,
-  useActionState,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
-import {
-  envoyerContact,
-  type ResultatContact,
-} from "@/app/(galerie)/contact/actions";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Honeypot } from "@/components/forms/Honeypot";
 import { agency } from "@/lib/agency";
 import { CONTACT_MESSAGE_MAX } from "@/lib/forms/contact-schema";
-import s from "../base.module.css";
-import f from "./contact.module.css";
 import {
   type Champ,
   type Erreurs,
   OBJET_LABELS,
   OBJETS,
   type Objet,
-  type Saisie,
-  saisieVide,
-  valider,
-} from "./sujets";
+} from "@/socle/contact/sujets";
+import {
+  type BienCite,
+  ID,
+  useFormulaireContact,
+} from "@/socle/contact/useFormulaireContact";
+import s from "../base.module.css";
+import f from "./contact.module.css";
 
-/** Bien cité depuis une fiche (`?ref=`), réduit à ce que le cartel affiche. */
-export type BienCite = {
-  reference: string;
-  referenceLabel: string;
-  title: string;
-  place: string;
-  priceLabel: string;
-  href: string;
-  image: { src: string; alt: string } | null;
-};
-
-const INITIAL: ResultatContact = {
-  status: "idle",
-  errors: {},
-  values: null,
-  attempt: 0,
-};
-
-/** Ordre des champs, donc du résumé d'erreurs. */
-const ORDRE: Champ[] = [
-  "objet",
-  "propertyReference",
-  "firstName",
-  "lastName",
-  "email",
-  "phone",
-  "message",
-  "rgpd",
-];
-
-const ID: Record<Champ, string> = {
-  objet: "contact-objet",
-  propertyReference: "contact-reference",
-  firstName: "contact-prenom",
-  lastName: "contact-nom",
-  email: "contact-email",
-  phone: "contact-telephone",
-  message: "contact-message",
-  rgpd: "contact-accord",
-};
+export type { BienCite };
 
 const entier = new Intl.NumberFormat("fr-FR");
 
@@ -100,98 +51,26 @@ export function FormulaireContact({
   message?: string;
   bien: BienCite | null;
 }) {
-  const pathname = usePathname();
-  const [result, formAction, pending] = useActionState(envoyerContact, INITIAL);
-  const [values, setValues] = useState<Saisie>(
-    () =>
-      result.values ?? {
-        ...saisieVide(objet ?? "", reference ?? ""),
-        message: message ?? "",
-      },
-  );
-  const [errors, setErrors] = useState<Erreurs>(result.errors);
-  const [summary, setSummary] = useState(result.status === "invalid");
-  const [summaryAttempt, setSummaryAttempt] = useState(0);
-  const [referer, setReferer] = useState("");
-  const submitting = useRef(false);
-  // Appui sur « Envoyer » : la sortie du champ en cours ne valide pas (le
-  // message inséré décalerait le bouton sous le pointeur).
-  const pressedAt = useRef(0);
+  const {
+    envoye,
+    failed,
+    formAction,
+    pending,
+    values,
+    errors,
+    summary,
+    summaryAttempt,
+    liste,
+    citeBien,
+    page,
+    referer,
+    update,
+    onSubmit,
+    appuiEnvoi,
+    champ,
+  } = useFormulaireContact({ objet, reference, message, bien });
 
-  // Nouvelle réponse de la Server Action : ses erreurs remplacent les nôtres.
-  const [seen, setSeen] = useState(result.attempt);
-  if (result.attempt !== seen) {
-    setSeen(result.attempt);
-    setErrors(result.errors);
-    if (result.status === "invalid") {
-      setSummary(true);
-      setSummaryAttempt((n) => n + 1);
-    }
-  }
-
-  useEffect(() => {
-    if (result.attempt > 0) submitting.current = false;
-  }, [result]);
-
-  useEffect(() => {
-    setReferer(document.referrer);
-  }, []);
-
-  function update<K extends Champ>(field: K, value: Saisie[K]) {
-    const next = { ...values, [field]: value };
-    setValues(next);
-    // Choix d'un objet ou case cochée : la réponse est complète, on valide.
-    if (errors[field] || field === "objet" || field === "rgpd") {
-      const message = valider(next)[field];
-      setErrors((current) => ({ ...current, [field]: message }));
-    }
-  }
-
-  function onBlur(field: Champ) {
-    if (Date.now() - pressedAt.current < 1000) return;
-    const raw = values[field];
-    const filled = typeof raw === "string" ? raw.trim() !== "" : Boolean(raw);
-    if (!filled && !errors[field]) return;
-    const message = valider(values)[field];
-    setErrors((current) => ({ ...current, [field]: message }));
-  }
-
-  // Avec JavaScript, l'envoi passe par l'appel direct de l'action : React ne
-  // remet pas le formulaire à zéro (la case cochée resterait décochée).
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitting.current || pending) return;
-    const next = valider(values);
-    if (Object.values(next).some(Boolean)) {
-      setErrors(next);
-      setSummary(true);
-      setSummaryAttempt((n) => n + 1);
-      return;
-    }
-    submitting.current = true;
-    const data = new FormData(event.currentTarget);
-    startTransition(() => formAction(data));
-  }
-
-  if (result.status === "success") return <Confirmation />;
-
-  const liste = ORDRE.flatMap((field) => {
-    const message = errors[field];
-    return message ? [{ id: ID[field], message }] : [];
-  });
-  const citeBien =
-    bien &&
-    values.objet === "bien" &&
-    values.propertyReference === bien.reference
-      ? bien
-      : null;
-
-  const champ = (field: Champ) => ({
-    id: ID[field],
-    "aria-invalid": errors[field] ? true : undefined,
-    "aria-describedby": describedBy(field, errors),
-    onBlur: () => onBlur(field),
-  });
+  if (envoye) return <Confirmation />;
 
   return (
     <form
@@ -206,9 +85,7 @@ export function FormulaireContact({
         Nous écrire
       </h2>
 
-      {summary && liste.length > 0 ? (
-        <Resume erreurs={liste} attempt={summaryAttempt} />
-      ) : null}
+      {summary ? <Resume erreurs={liste} attempt={summaryAttempt} /> : null}
 
       {citeBien ? <Cite bien={citeBien} /> : null}
 
@@ -217,7 +94,7 @@ export function FormulaireContact({
         <span className={f.nowrap}>« facultatif »</span>.
       </p>
 
-      <input type="hidden" name="page" value={pathname ?? ""} />
+      <input type="hidden" name="page" value={page} />
       <input type="hidden" name="referer" value={referer} />
       <Honeypot />
 
@@ -346,6 +223,11 @@ export function FormulaireContact({
           />
         </Ligne>
 
+        <Rappel
+          message={values.message}
+          onMessage={(m) => update("message", m)}
+        />
+
         <Ligne
           field="message"
           label="Votre message"
@@ -390,7 +272,7 @@ export function FormulaireContact({
         <Erreur id={`${ID.rgpd}-erreur`} message={errors.rgpd} />
       </div>
 
-      {result.status === "failed" ? (
+      {failed ? (
         <div role="alert" className={f.alerte}>
           Votre message n’a pas pu être envoyé. Ce que vous avez écrit est
           conservé : réessayez dans un instant, ou appelez-nous au{" "}
@@ -406,30 +288,13 @@ export function FormulaireContact({
           type="submit"
           className={`${s.btn} ${f.envoyer}`}
           aria-disabled={pending}
-          onPointerDown={() => {
-            pressedAt.current = Date.now();
-          }}
+          onPointerDown={appuiEnvoi}
         >
           {pending ? "Envoi en cours…" : "Envoyer le message"}
         </button>
       </div>
     </form>
   );
-}
-
-/** Champs accompagnés d'une aide (référence, téléphone, compteur). */
-const AVEC_AIDE: ReadonlySet<Champ> = new Set([
-  "propertyReference",
-  "phone",
-  "message",
-]);
-
-function describedBy(field: Champ, errors: Erreurs): string | undefined {
-  const ids = [
-    AVEC_AIDE.has(field) ? `${ID[field]}-aide` : null,
-    errors[field] ? `${ID[field]}-erreur` : null,
-  ].filter(Boolean);
-  return ids.length > 0 ? ids.join(" ") : undefined;
 }
 
 function Ligne({
@@ -560,7 +425,7 @@ function Compteur({
 /** Le bien cité depuis sa fiche : petite photo et cartel. */
 function Cite({ bien }: { bien: BienCite }) {
   return (
-    <div className={f.cite}>
+    <div className={`${f.cite} ${bien.image ? "" : f.citeSeul}`}>
       {bien.image ? (
         <div className={`${s.ph} ${f.citePhoto}`}>
           <Image src={bien.image.src} alt={bien.image.alt} fill sizes="96px" />
@@ -602,6 +467,94 @@ function Confirmation() {
         </a>
         .
       </p>
+    </div>
+  );
+}
+
+/** Moments proposés pour être rappelé (simple préférence, pas un rendez-vous). */
+const MOMENTS = [
+  "en matinée",
+  "à l’heure du déjeuner",
+  "en fin de journée",
+  "le samedi",
+] as const;
+
+const RAPPEL = "Rappelez-moi plutôt";
+
+/** Retire du message la ligne de rappel ajoutée par ce bloc. */
+function sansRappel(message: string): string {
+  return message
+    .split("\n")
+    .filter((l) => !l.startsWith(RAPPEL))
+    .join("\n")
+    .replace(/\s+$/, "");
+}
+
+/**
+ * « Rappelez-moi plutôt » : bouton à bascule, puis le moment préféré. Le
+ * choix est écrit en dernière ligne du message (« Rappelez-moi plutôt, de
+ * préférence en matinée. »), que le visiteur voit et peut retoucher.
+ */
+function Rappel({
+  message,
+  onMessage,
+}: {
+  message: string;
+  onMessage: (message: string) => void;
+}) {
+  const [actif, setActif] = useState(() =>
+    message.split("\n").some((l) => l.startsWith(RAPPEL)),
+  );
+  const [moment, setMoment] = useState<string | null>(null);
+  const titre = useId();
+
+  const ecrire = (m: string | null, on: boolean) => {
+    const base = sansRappel(message);
+    if (!on) return onMessage(base);
+    const ligne = m ? `${RAPPEL}, de préférence ${m}.` : `${RAPPEL}.`;
+    onMessage(base ? `${base}\n${ligne}` : ligne);
+  };
+
+  return (
+    <div className={f.rappel}>
+      <button
+        type="button"
+        className={f.rappelBtn}
+        aria-pressed={actif}
+        onClick={() => {
+          const on = !actif;
+          setActif(on);
+          if (!on) setMoment(null);
+          ecrire(on ? moment : null, on);
+        }}
+      >
+        {RAPPEL}
+      </button>
+      {actif ? (
+        <fieldset className={f.moments} aria-describedby={`${titre}-aide`}>
+          <legend className={f.label}>Le meilleur moment pour vous</legend>
+          <div className={f.pastilles}>
+            {MOMENTS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={f.momentBtn}
+                aria-pressed={moment === m}
+                onClick={() => {
+                  const next = moment === m ? null : m;
+                  setMoment(next);
+                  ecrire(next, true);
+                }}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <span id={`${titre}-aide`} className={f.aide}>
+            Ajouté à votre message. Laissez-nous votre téléphone ci-dessus.
+          </span>
+        </fieldset>
+      ) : null}
     </div>
   );
 }

@@ -6,8 +6,8 @@ import { faqVente } from "@/content/faq-vente";
 import { feeSchedule } from "@/content/honoraires";
 import { agency } from "@/lib/agency";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { DEROULE, ESTIMATION } from "@/socle/vendre";
 import s from "@/variantes/galerie/base.module.css";
-import { DEROULE, ESTIMATION } from "@/variantes/galerie/vendre/contenu";
 import v from "@/variantes/galerie/vendre/vendre.module.css";
 
 // Vendre : la salle du vendeur. Une phrase d'entrée (la façon d'estimer du
@@ -129,10 +129,14 @@ export default function VendreGalerie() {
               </p>
             </>
           ) : (
-            <p>
-              {fr(HONORAIRES_NEUTRE)}{" "}
-              <span className={s.tbc}>[barème à fournir]</span>
-            </p>
+            <>
+              <p>{fr(HONORAIRES_NEUTRE)}</p>
+              <p>
+                <Link className={s.u} href="/honoraires">
+                  Consulter le barème des honoraires
+                </Link>
+              </p>
+            </>
           )}
         </div>
       </section>

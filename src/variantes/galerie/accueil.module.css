@@ -1,167 +1,361 @@
-/* Accueil : le parcours d'une galerie. L'agence et sa devanture à l'entrée,
-   un petit accrochage des biens, puis deux salles de texte (vendre avec nous,
-   avis) et l'adresse. Une seule phrase serif agrandie par
-   section ; le vide sépare les salles, les murs changent de ton (blanc chaud,
-   crème, poudré), jamais de grenat ici : il reste au cabinet et au pied. */
+/* Accueil : l'acheteur d'abord. L'identité du cabinet en une phrase serif,
+   un premier mur de deux biens décalés (le plus récent en grand, son cartel
+   calé au bas de la photo), puis les autres biens par paires inégales
+   (formats 4:3 et 3:4, hauteurs décalées, seconde photo en petit, une
+   phrase de description un bien sur deux, le cartel vide dans le rythme),
+   les avis, la vente, et la devanture une seule fois, dans « Passez nous
+   voir ». Le grenat ne touche que le contact et les liens, jamais les
+   photos. */
 
 .accueil {
   flex: 1 0 auto;
 }
 
-/* ---------- 1. L'agence d'abord ---------- */
 .insec {
   white-space: nowrap;
 }
 
-.entree {
-  padding-top: 104px;
-  padding-bottom: 144px;
+/* ---------- 1. L'ouverture ---------- */
+.ouverture {
+  padding-top: 28px;
+}
+
+.identite {
   align-items: end;
+  row-gap: 12px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--filet);
 }
 
-.entreeTexte {
-  grid-column: 1 / 7;
-  min-width: 0;
-}
-
-.entreeTexte h1 {
+/* la seule phrase serif de l'ouverture : l'identité du cabinet */
+.identite h1 {
+  grid-column: 1 / 9;
   margin: 0;
-  max-width: 23ch;
+  max-width: 34ch;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: 30px;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--encre);
   text-wrap: balance;
 }
 
-.entreeTexte > p:first-of-type {
-  margin: 22px 0 0;
-  max-width: 46ch;
+.note {
+  grid-column: 9 / 13;
+  justify-self: end;
+  margin: 0;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 15px;
   color: var(--gris);
-  text-wrap: pretty;
+}
+
+.note a:not([class]) {
+  transition: color 0.3s;
+}
+
+.note a:not([class]):hover {
+  color: var(--encre);
+}
+
+/* Le premier mur : la grande à gauche, la haute à droite, plus bas. */
+.murOuv {
+  padding-top: 40px;
+  align-items: start;
+}
+
+.alaune {
+  grid-column: 1 / 10;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: end;
+  min-width: 0;
+}
+
+.alaunePh {
+  grid-column: 1 / 7;
+  grid-row: 1;
+  display: block;
+  min-width: 0;
+}
+
+.alaunePhoto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.alauneCartel {
+  grid-column: 7 / 10;
+  grid-row: 1;
+  max-width: 260px;
+  gap: 4px;
+}
+
+.recent {
+  margin-right: 1em;
+  color: var(--encre);
+}
+
+.alauneT {
+  margin: 6px 0 4px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.alauneT a {
+  color: inherit;
+}
+
+.alauneT a:hover span,
+.alauneT a:focus-visible span {
+  background-size: 100% 1px;
+}
+
+.alaunePrix {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--encre);
+}
+
+.alauneVisite {
+  margin-top: 22px;
+}
+
+.haute {
+  grid-column: 10 / 13;
+  margin-top: 128px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.hautePh {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+.hauteCartel {
+  max-width: 260px;
+}
+
+.videHaut {
+  aspect-ratio: 3 / 4;
+}
+
+/* Sans bien (ou API muette) : la phrase, l'alerte, le numéro. */
+.sansBien {
+  padding-block: 96px 120px;
+}
+
+.sansBienTexte {
+  grid-column: 1 / 8;
+}
+
+.sansBienSous {
+  margin: 14px 0 0;
+  color: var(--gris);
+}
+
+.appelSeul {
+  margin: 24px 0 0;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
 }
 
 .actions {
-  margin-top: 36px;
+  margin-top: 32px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 28px;
 }
 
-.note {
-  margin: 22px 0 0;
-  font-size: 15px;
-  color: var(--gris);
-}
-
-.note a {
-  transition: color 0.3s;
-}
-
-.note a:hover {
-  color: var(--encre);
-}
-
-.devanture {
-  grid-column: 8 / 13;
-  margin: 0;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: end;
-}
-
-.cadre {
-  grid-column: 1 / 4;
-  background: var(--creme);
-  padding: clamp(14px, 1.5vw, 22px);
-  box-shadow: inset 0 0 0 1px var(--filet);
-}
-
-.photo {
-  aspect-ratio: 3 / 4;
-  width: 100%;
-}
-
-.devCartel {
-  grid-column: 4 / 6;
-  padding-left: 4px;
-}
-
-/* ---------- 2. L'exposition en cours ---------- */
-.expo {
-  padding-bottom: 152px;
+/* ---------- 2. L'accrochage : paires inégales ---------- */
+.accrochage {
+  padding-top: 152px;
+  padding-bottom: 128px;
 }
 
 .tete {
   align-items: end;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--filet);
+}
+
+.teteT {
+  grid-column: 1 / 6;
 }
 
 .tete h2 {
-  grid-column: 1 / 7;
   margin: 0;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: 22px;
-  line-height: 1.2;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
-.tete h2 small {
-  display: block;
-  margin-top: 8px;
-  font: 400 15px / 1.45 var(--sans);
+.compte {
+  margin: 4px 0 0;
+  font-size: 15px;
   color: var(--gris);
 }
 
-.teteLien {
-  grid-column: 10 / 13;
+.teteTexte {
+  grid-column: 7 / 13;
+  margin: 0;
+  max-width: 46ch;
   justify-self: end;
+  font-size: 15px;
+  color: var(--gris);
+  text-wrap: pretty;
 }
 
-.petit {
-  margin-top: 64px;
+.paires {
+  padding-top: 72px;
+}
+
+.paire {
   align-items: start;
 }
 
-.po {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  align-content: start;
+.paire + .paire {
+  margin-top: clamp(96px, 9vw, 136px);
 }
 
-.poPh {
+/* grande : photo sur six colonnes, la colonne voisine porte la seconde
+   photo en haut et le cartel au bas de la photo */
+.grande {
+  grid-column: 1 / 9;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto auto;
+  min-width: 0;
+}
+
+.grandePh {
+  grid-column: 1 / 7;
+  grid-row: 1;
   width: 100%;
   aspect-ratio: 4 / 3;
 }
 
-.poCartel {
-  max-width: 220px;
+.grandeCol {
+  grid-column: 7 / 9;
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  min-width: 0;
 }
 
-.pa {
-  grid-column: 1 / 5;
-  margin-top: 112px;
+.seconde {
+  width: 100%;
+  aspect-ratio: 4 / 3;
 }
 
-.pb {
-  grid-column: 6 / 9;
+.grandeCartel {
+  grid-row: 2;
+  align-self: end;
 }
 
-.pb .poPh {
+.grandePhrase {
+  grid-column: 1 / 7;
+  grid-row: 2;
+  margin: 20px 0 0;
+  max-width: 46ch;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--encre);
+  text-wrap: pretty;
+}
+
+.grande[data-miroir] {
+  grid-column: 5 / 13;
+}
+
+.grande[data-miroir] .grandePh,
+.grande[data-miroir] .grandePhrase {
+  grid-column: 3 / 9;
+}
+
+.grande[data-miroir] .grandeCol {
+  grid-column: 1 / 3;
+}
+
+.grande[data-miroir] .grandeCartel {
+  justify-self: end;
+  text-align: right;
+  --cote: end;
+}
+
+/* petite : photo 3:4 accrochée plus bas, cartel dessous */
+.petite {
+  grid-column: 10 / 13;
+  margin-top: 144px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.paire[data-miroir] .petite {
+  grid-column: 1 / 4;
+}
+
+/* un bien sans photo en ligne à la place d'une grande : petite pièce en
+   vis-à-vis, accrochée haut, l'autre petite plus bas */
+.paire .petiteVis {
+  grid-column: 2 / 5;
+  margin-top: 0;
+}
+
+.paire[data-miroir] .petiteVis {
+  grid-column: 9 / 12;
+}
+
+.petitePh {
+  width: 100%;
   aspect-ratio: 3 / 4;
 }
 
-.pc {
-  grid-column: 10 / 13;
-  margin-top: 208px;
+.petiteCartel {
+  max-width: 260px;
 }
 
-/* un seul bien : il prend la place d'une grande œuvre */
-.petit[data-n="1"] .pa {
-  grid-column: 1 / 8;
-  margin-top: 0;
+.plus {
+  margin: 96px 0 0;
+  font-size: 15px;
+}
+
+/* Biens sans photo en ligne : leur rangée de pièces ferme le mur (le cartel
+   vide en dernière pièce, voir SansPhoto). */
+/* aucun autre bien accroché : la rangée suit l'en-tête de la section */
+.paires:empty {
+  display: none;
+}
+
+.sansPhoto {
+  margin-top: 56px;
+}
+
+.sansPhotoApres {
+  margin-top: clamp(96px, 9vw, 136px);
+}
+
+@media (max-width: 899px) {
+  .sansPhotoApres {
+    margin-top: 72px;
+  }
 }
 
 /* ---------- Salles de texte ---------- */
@@ -359,9 +553,63 @@ h2.blocT {
   color: var(--gris);
 }
 
-/* 5. Passez nous voir */
+.lab {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--gris);
+}
+
+.telGrand {
+  white-space: nowrap;
+}
+
+/* 6. Passez nous voir : la devanture dans son passe-partout, les coordonnées */
 .venir {
   padding-bottom: 120px;
+  align-items: end;
+}
+
+.devanture {
+  grid-column: 1 / 5;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.cadre {
+  background: var(--creme);
+  padding: clamp(14px, 1.5vw, 22px);
+  box-shadow: inset 0 0 0 1px var(--filet);
+  max-width: 300px;
+}
+
+.photo {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+}
+
+.devCartel {
+  max-width: 300px;
+}
+
+.venirTexte {
+  grid-column: 6 / 13;
+  min-width: 0;
+}
+
+.venirT {
+  margin: 0 0 32px;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.venirCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--col-gap);
 }
 
 .adresse {
@@ -377,68 +625,10 @@ h2.blocT {
   margin-top: 10px;
 }
 
-.adresse .u + .u {
-  margin-top: 4px;
-}
-
-.venir > :nth-child(2) {
-  grid-column: 4 / 7;
-}
-
-.venir > :nth-child(3) {
-  grid-column: 7 / 10;
-}
-
-.venir > :nth-child(4) {
-  grid-column: 10 / 13;
-}
-
-.lab {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 15px;
-  color: var(--gris);
-}
-
-.telGrand {
-  white-space: nowrap;
-}
-
-.horaires {
-  margin: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.horaires div {
-  display: flex;
-  gap: 12px;
-}
-
-.horaires dt {
-  color: var(--gris);
-}
-
-.horaires dd {
-  margin: 0;
-}
-
 /* ---------- Entre 900 et 1100 px ---------- */
 @media (min-width: 900px) and (max-width: 1100px) {
-  .entreeTexte {
-    grid-column: 1 / 7;
-  }
-
-  .devanture {
-    grid-column: 7 / 13;
-  }
-
-  .cadre {
-    grid-column: 1 / 5;
-  }
-
-  .devCartel {
-    grid-column: 5 / 7;
+  .alauneCartel {
+    max-width: none;
   }
 
   .vendreT {
@@ -462,107 +652,185 @@ h2.blocT {
     grid-column: 9 / 13;
   }
 
-  .venir > :nth-child(2) {
-    grid-column: 1 / 5;
+  .devanture {
+    grid-column: 1 / 4;
   }
 
-  .venir > :nth-child(3) {
-    grid-column: 5 / 9;
-  }
-
-  .venir > :nth-child(4) {
-    grid-column: 9 / 13;
+  .venirTexte {
+    grid-column: 5 / 13;
   }
 }
 
-/* ---------- Mobile : une colonne ---------- */
+/* ---------- Tablette et mobile : une colonne, largeurs alternées ---------- */
 @media (max-width: 899px) {
-  .entree {
-    padding-top: 40px;
-    padding-bottom: 88px;
-    row-gap: 56px;
-  }
-
-  .entreeTexte,
-  .devanture {
-    grid-column: 1 / -1;
-  }
-
-  .entreeTexte h1 {
-    font-size: 25px;
-  }
-
-  .actions {
-    margin-top: 28px;
-  }
-
-  .devanture {
-    display: grid;
-    grid-template-columns: none;
-    gap: 14px;
-  }
-
-  .cadre {
-    grid-column: auto;
-    width: 74%;
-  }
-
-  .devCartel {
-    grid-column: auto;
-    padding-left: 0;
-    max-width: none;
-  }
-
-  .expo {
-    padding-bottom: 96px;
-  }
-
-  .tete {
-    row-gap: 12px;
-  }
-
-  .tete h2,
-  .teteLien {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-
-  .tete h2 {
-    font-size: 20px;
+  .ouverture {
+    padding-top: 16px;
   }
 
   /* Classe doublée : passe devant la grille 12 colonnes de `.g`
      (base.module.css), de même spécificité, quel que soit l'ordre de
      chargement des feuilles en production. */
-  .petit.petit {
-    margin-top: 48px;
+  .identite.identite,
+  .murOuv.murOuv,
+  .paire.paire {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 64px;
   }
 
-  .pa,
-  .pb,
-  .pc {
-    grid-column: auto;
+  .identite.identite {
+    row-gap: 8px;
+  }
+
+  .identite h1,
+  .note {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .note {
+    justify-items: start;
+  }
+
+  .identite h1 {
+    font-size: 22px;
+  }
+
+  .murOuv.murOuv {
+    padding-top: 24px;
+    row-gap: 56px;
+  }
+
+  .alaune {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  .alaunePh,
+  .alauneCartel {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .alauneCartel {
+    max-width: none;
+  }
+
+  .alaunePrix {
+    font-size: 28px;
+  }
+
+  .alauneVisite {
+    margin-top: 18px;
+  }
+
+  .haute,
+  .paire[data-miroir] .petite,
+  .petite {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: 66%;
     margin-top: 0;
   }
 
-  .po {
-    gap: 10px;
+  .paire .petiteVis,
+  .paire[data-miroir] .petiteVis {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
-  .po[data-m="1"] {
-    width: 62%;
-    justify-self: end;
+  .sansBien {
+    padding-block: 56px 72px;
   }
 
-  .po[data-m="2"] {
-    width: 84%;
+  .sansBienTexte {
+    grid-column: 1 / -1;
   }
 
-  .poCartel {
+  .accrochage {
+    padding-top: 112px;
+    padding-bottom: 88px;
+  }
+
+  .tete {
+    row-gap: 14px;
+  }
+
+  .teteT,
+  .teteTexte {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .paires {
+    padding-top: 48px;
+    display: grid;
+    row-gap: 56px;
+  }
+
+  /* une seule colonne : les paires se fondent, le cartel vide ferme le mur */
+  .paire.paire {
+    display: contents;
+  }
+
+  .paire + .paire {
+    margin-top: 0;
+  }
+
+  .videPiece {
+    order: 1;
+  }
+
+  .grande,
+  .grande[data-miroir] {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    column-gap: 16px;
+    row-gap: 0;
+  }
+
+  .grandePh,
+  .grande[data-miroir] .grandePh {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .grandeCol,
+  .grande[data-miroir] .grandeCol {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    grid-template-rows: auto;
+    column-gap: 16px;
+  }
+
+  .grandeCartel,
+  .grande[data-miroir] .grandeCartel {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: start;
+    text-align: left;
+    --cote: start;
     max-width: none;
+  }
+
+  .seconde {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .grandePhrase,
+  .grande[data-miroir] .grandePhrase {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font-size: 17px;
+  }
+
+  .plus {
+    margin-top: 64px;
   }
 
   .bloc {
@@ -604,101 +872,62 @@ h2.blocT {
   }
 
   .venir {
-    row-gap: 28px;
+    row-gap: 40px;
     padding-bottom: 88px;
   }
 
-  .venir > :nth-child(2),
-  .venir > :nth-child(3),
-  .venir > :nth-child(4) {
-    grid-column: 1 / -1;
+  .devanture {
+    grid-column: 1 / 6;
+  }
+
+  .venirTexte {
+    grid-column: 7 / 13;
+  }
+
+  .venirCols {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
   }
 }
 
-/* ---------- Tablette : cartels à côté des photos, colonnes de texte ---------- */
+/* ---------- Tablette : le premier bien et son cartel côte à côte ---------- */
 @media (min-width: 600px) and (max-width: 899px) {
-  .devanture {
-    grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
-    align-items: end;
+  .alaune {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     column-gap: 20px;
-  }
-
-  .cadre {
-    width: 100%;
-  }
-
-  .po {
-    grid-template-columns: minmax(0, 1fr) minmax(160px, 30%);
     align-items: end;
-    column-gap: 20px;
   }
 
-  .po[data-m="0"] {
-    width: 92%;
-  }
-
-  .po[data-m="1"] {
-    width: 70%;
-    grid-template-columns: minmax(160px, 34%) minmax(0, 1fr);
-  }
-
-  .po[data-m="1"] .poCartel {
+  .alaunePh,
+  .alauneCartel {
+    grid-column: auto;
     grid-row: 1;
-    grid-column: 1;
-    text-align: right;
-    justify-self: end;
   }
 
-  .po[data-m="1"] .poPh {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .po[data-m="2"] {
-    width: 84%;
+  .haute,
+  .petite,
+  .paire[data-miroir] .petite {
+    width: 48%;
   }
 
   .avis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
+}
 
-  .venir > :nth-child(2) {
-    grid-column: 1 / 5;
-  }
-
-  .venir > :nth-child(3) {
-    grid-column: 5 / 9;
-  }
-
-  .venir > :nth-child(4) {
-    grid-column: 9 / 13;
-  }
-
-  .venir > h2 {
+/* ---------- Téléphone ---------- */
+@media (max-width: 599px) {
+  .devanture,
+  .venirTexte {
     grid-column: 1 / -1;
   }
-}
 
-/* ---------- Téléphone : les biens juste après l'accroche ----------
-   Sous 768 px, la devanture de l'entrée est masquée et sa copie, placée
-   dans le DOM après « Nos biens du moment », est affichée : l'ordre de
-   lecture suit l'ordre visuel. Au-delà, la copie est masquée. */
-.devantureMobile {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .devantureLarge {
-    display: none;
+  .cadre {
+    max-width: 62%;
   }
 
-  .devantureMobile {
-    display: grid;
-    padding-bottom: 88px;
-  }
-
-  .entree {
-    padding-bottom: 72px;
+  .devCartel {
+    max-width: none;
   }
 }

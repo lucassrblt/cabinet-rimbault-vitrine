@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { agency } from "@/lib/agency";
 import { getProperty } from "@/lib/api/properties";
@@ -8,36 +9,32 @@ import {
   toPropertyView,
 } from "@/lib/property/view";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { isObjet, OBJETS, type Objet } from "@/socle/contact/sujets";
+import { ficheHref, listViews, offreDe, serifSpaces } from "@/socle/donnees";
 import s from "@/variantes/galerie/base.module.css";
 import f from "@/variantes/galerie/contact/contact.module.css";
 import {
   type BienCite,
   FormulaireContact,
 } from "@/variantes/galerie/contact/FormulaireContact";
-import {
-  isObjet,
-  OBJETS,
-  type Objet,
-} from "@/variantes/galerie/contact/sujets";
-import {
-  ficheHref,
-  listViews,
-  offreDe,
-  serifSpaces,
-} from "@/variantes/galerie/data";
+import { verifier } from "@/variantes/galerie/photosEnLigne";
 
 // Contact : une seule salle. La phrase serif et le numéro en grand (le plus
-// simple est d’appeler), puis l’enseigne du cabinet dans son
-// passe-partout crème, avec son cartel « passez nous voir » (adresse,
-// horaires, itinéraire), et le formulaire en lignes fines.
-// Sous 900 px : appeler, écrire, puis l’enseigne.
-// Depuis une fiche (`?ref=10.131`) : l'objet « Un bien en particulier » est
-// choisi, la référence et le message de visite remplis, le bien rappelé en
-// petit au-dessus du formulaire ; le champ « Référence du bien » est alors
-// remplacé par un champ caché. `?objet=` (bien, vente, location, autre)
+// simple est d’appeler), puis la devanture du cabinet (la photo, en vraie
+// couleur) dans son passe-partout crème, avec son cartel « passez nous
+// voir » (adresse, horaires, itinéraire), et le formulaire en lignes fines.
+// Sous 900 px : appeler, écrire, puis la devanture.
+// Depuis une fiche (`?ref=10.131`) : la page devient une demande de visite.
+// Le h1 la nomme (« Demander une visite du bien réf. 10.131 »), le numéro
+// tient sur une ligne et le formulaire suit aussitôt ; l'objet « Un bien en
+// particulier » est choisi, la référence et le message de visite remplis, le
+// bien rappelé en petit au-dessus du formulaire ; le champ « Référence du
+// bien » est alors remplacé par un champ caché. `?objet=` (bien, vente, location, autre)
 // présélectionne l'objet ; `?bien=` reste accepté comme sur /contact.
 // « Une recherche de location » n'est proposée que si au moins un bien en
 // location est publié ; sinon `?objet=location` ne présélectionne rien.
+// `?objet=autre&alerte=1` (cartel vide, fiche) : « Être prévenu des prochains
+// biens », message prérempli que le visiteur complète.
 
 export const metadata: Metadata = pageMetadata({
   title: "Contacter le Cabinet Rimbault, 117 boulevard Voltaire, Asnières",
@@ -46,6 +43,14 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
+
+/**
+ * Message prérempli de « Être prévenu des prochains biens » (`?objet=autre&alerte=1`),
+ * en attendant un objet « alerte » dans le socle et l'API. Le visiteur le
+ * complète ; aucune promesse de suivi n'y figure.
+ */
+const ALERTE_MESSAGE =
+  "Bonjour, je souhaite être prévenu quand un bien correspondant à ma recherche sera mis en vente. Je cherche : ";
 
 /** Référence d'annonce plausible : chiffres, lettres, point, tiret. */
 function lireReference(raw: string | string[] | undefined): string | undefined {
@@ -73,7 +78,9 @@ async function bienCite(reference: string | undefined) {
   if (!reference) return null;
   try {
     const property = await getProperty(reference);
-    return property ? toPropertyView(property) : null;
+    // Photos vérifiées comme au mur : une photo absente du stockage n'est
+    // pas rappelée (jamais l'icône d'image cassée au-dessus du formulaire).
+    return property ? await verifier(toPropertyView(property)) : null;
   } catch (error) {
     console.error(error);
     return null;
@@ -112,47 +119,70 @@ export default async function ContactGalerie({
           : null,
       }
     : null;
+  const alerte = !view && params.alerte === "1" && objet === "autre";
   const message = view
     ? `Bonjour, je souhaite visiter ${objetVisite(view)} ${referenceLabel(view.reference).replace("Réf.", "réf.")}.`
-    : undefined;
+    : alerte
+      ? ALERTE_MESSAGE
+      : undefined;
+
+  const refCourte = view
+    ? referenceLabel(view.reference).replace("Réf.", "réf.")
+    : null;
 
   return (
     <div className={f.page}>
-      <div className={`${s.w} ${s.g} ${f.intro}`} data-rv>
-        <div className={f.introTexte}>
-          <h1 className={s.up}>Nous contacter</h1>
-          <p className={`${f.phrase} ${s.up}`} style={i(1)}>
-            Le plus simple est de nous appeler.
-          </p>
+      {refCourte ? (
+        <div className={`${s.w} ${s.g} ${f.intro} ${f.introVisite}`} data-rv>
+          <div className={f.introTexte}>
+            <h1 className={`${f.phrase} ${s.up}`}>
+              Demander une visite du bien {refCourte}
+            </h1>
+            <p className={`${f.appelLigne} ${s.num} ${s.up}`} style={i(1)}>
+              Ou appelez le{" "}
+              <a className={s.telLien} href={agency.phone.href}>
+                {agency.phone.display}
+              </a>
+              , en citant la référence.
+            </p>
+          </div>
         </div>
-        <div className={f.introTel}>
-          <a
-            className={`${f.tel} ${s.num} ${s.up}`}
-            style={i(2)}
-            href={agency.phone.href}
-          >
-            {agency.phone.display}
-          </a>
-          <p className={s.up} style={i(3)}>
-            Vous pouvez aussi nous écrire avec le formulaire ci-dessous.
-          </p>
+      ) : (
+        <div className={`${s.w} ${s.g} ${f.intro}`} data-rv>
+          <div className={f.introTexte}>
+            <h1 className={s.up}>Nous contacter</h1>
+            <p className={`${f.phrase} ${s.up}`} style={i(1)}>
+              Le plus simple est de nous appeler.
+            </p>
+          </div>
+          <div className={f.introTel}>
+            <a
+              className={`${f.tel} ${s.num} ${s.up}`}
+              style={i(2)}
+              href={agency.phone.href}
+            >
+              {agency.phone.display}
+            </a>
+            <p className={s.up} style={i(3)}>
+              Vous pouvez aussi nous écrire avec le formulaire ci-dessous.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className={`${s.w} ${s.g} ${f.corps}`}>
+      <div
+        className={`${s.w} ${s.g} ${f.corps} ${refCourte ? f.corpsVisite : ""}`}
+      >
         <section className={f.mur} aria-labelledby="devanture" data-rv>
-          {/* La seule photo du cabinet est à l'accueil et sur « Le cabinet » :
-              ici, son enseigne grenat composée en lettres, dans le même
-              passe-partout. */}
-          <div className={`${f.cadre} ${s.fade}`} aria-hidden>
-            <div className={`${f.photo} ${f.enseigne}`}>
-              <span className={f.enseigneNom}>{agency.name}</span>
-              <span className={`${f.enseigneRue} ${s.num}`}>
-                {agency.address.street}
-              </span>
-              <span className={`${f.enseigneDepuis} ${s.num}`}>
-                Depuis {agency.since}
-              </span>
+          {/* La devanture, en vraie couleur, dans son passe-partout. */}
+          <div className={`${f.cadre} ${s.fade}`}>
+            <div className={`${s.ph} ${f.photo}`}>
+              <Image
+                src="/devanture.jpg"
+                alt={`La devanture grenat du cabinet, ${agency.address.street}`}
+                fill
+                sizes="(min-width: 900px) 24vw, 50vw"
+              />
             </div>
           </div>
           <div className={`${s.cartel} ${s.num} ${f.cartel}`}>
@@ -193,13 +223,15 @@ export default async function ContactGalerie({
             >
               Itinéraire
             </a>
+            {/* Photographie provisoire de la devanture : nouvelle prise de
+                vue à prévoir (note de travail, non affichée). */}
           </div>
         </section>
 
         <div className={f.ecrire} data-rv>
           <div className={s.up}>
             <FormulaireContact
-              key={`${objet ?? ""}|${reference ?? ""}`}
+              key={`${objet ?? ""}|${reference ?? ""}|${alerte ? "alerte" : ""}`}
               objets={objets}
               objet={objet}
               reference={reference}
