@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Classe, legende, Pastilles, Taille, Titre } from '../composants/Bien';
 import { Page } from '../composants/Page';
-import { adresse, Photo } from '../composants/Photo';
+import { adresse, Photo, taille } from '../composants/Photo';
 import { Pied } from '../composants/Pied';
 import { type Bien, euros, LISTE, nombre } from '../donnees/biens';
 import { AGENCE, filAriane, SITE } from '../donnees/site';
@@ -14,6 +14,15 @@ export const getStaticProps = ({ params }: { params: { bien: string } }) => ({ p
 const Liste = ({ l }: { l: [string, string][] }) => <dl>{l.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
 const Echelle = ({ note, couleurs, clair }: { note: string; couleurs: string[]; clair: string }) => (
   <div className="dpe" role="img" aria-label={`Classe ${note}`}>{[...'ABCDEFG'].map((k, i) => <span key={k} style={{ '--c': couleurs[i] } as CSSProperties} className={`${k === note ? 'ici ' : ''}${clair.includes(k) ? 'clair' : ''}`}>{k}</span>)}</div>
+);
+
+const Vue = ({ b, i, children, sizes }: { b: Bien; i: number; children?: ReactNode; sizes?: string }) => <button type="button" data-vue={i} aria-label={`Agrandir la photo ${i + 1} sur ${b.ph.length}${b.vues[i] ? ` : ${b.vues[i]}` : ''}`}><Photo nom={b.ph[i]} alt={legende(b, i)} place={i ? 'petite' : 'grande'} vite={!i} sizes={sizes} />{children}</button>;
+// Au-delà de quatre photos : une bande à faire défiler, toutes à la même hauteur (celle de .bande dans bien.css). Une photo très allongée est un peu recadrée
+const Bande = ({ b }: { b: Bien }) => (
+  <div className="suite">
+    <ul className="bande" role="list" aria-label="Les autres photos du bien">{b.ph.slice(1).map((p, k) => { const { l, h } = taille(p), r = Math.min(1.5, Math.max(.75, l / h)), zoom = Math.max(1, l / h / r), vw = (v: number) => `${Math.ceil(v * r * zoom)}vw`; return <li key={p} style={{ aspectRatio: r.toFixed(3) }}><Vue b={b} i={k + 1} sizes={`(max-width:860px) ${vw(48)}, ${vw(23)}`} /></li>; })}</ul>
+    <div className="defile" hidden><p role="status" /><button type="button" className="btn trait" data-sens="-1">Précédentes</button><button type="button" className="btn trait" data-sens="1">Suivantes</button></div>
+  </div>
 );
 
 // Ce que Google lit sur l'annonce
@@ -37,9 +46,10 @@ export default function Fiche({ bien, ...habillage }: Habillage & { bien: string
         <svg className="fil" aria-hidden="true"><g id="details" /><path className="p" /></svg>
         <div id="contenu">
           <section className="haut-bien"><a className="lien retour" href="/biens">Tous nos biens</a><div><Pastilles b={B} /><h1><Titre b={B} /></h1><Taille b={B} /><p className="d">{`${B.q ? `${B.q}, à` : 'À'} Asnières.${B.m % 1 ? ` Surface exacte : ${nombre(B.m)}\u00a0m²` : ''}`}</p><ul className="atouts">{B.f.map(t => <li key={t}>{t}</li>)}{en && <li>{`DPE ${en}`}</li>}</ul></div><div><strong>{B.prix}</strong><p className="hon">{B.hon}</p><div className="actions"><a className="btn" href="#visite">Demander une visite</a></div></div></section>
-          {/* Quatre photos dans la page, toutes dans la visionneuse */}
-          <section className="vues" style={{ '--v': Math.max(1, Math.min(3, B.ph.length - 1)) } as CSSProperties} {...(B.ph.length === 2 ? { 'data-deux': '' } : {})}>
-            {B.ph.slice(0, 4).map((p, i) => <div className="ph" key={p} {...(i ? {} : { 'data-cadre': '' })}><button type="button" data-vue={i} aria-label={`Agrandir la photo ${i + 1} sur ${B.ph.length}`}><Photo nom={p} alt={legende(B, i)} place={i ? 'petite' : 'grande'} vite={!i} />{!i && <span className="nb">{B.ph.length > 1 ? `Voir les ${B.ph.length} photos` : 'Agrandir la photo'}</span>}</button></div>)}
+          {/* Toutes les photos dans la page : une grille jusqu'à quatre, une bande au-delà */}
+          <section className="vues" style={{ '--v': B.ph.length > 4 ? 1 : Math.max(1, B.ph.length - 1) } as CSSProperties} {...(B.ph.length === 2 ? { 'data-deux': '' } : {})}>
+            {B.ph.slice(0, B.ph.length > 4 ? 1 : 4).map((p, i) => <div className="ph" key={p} {...(i ? {} : { 'data-cadre': '' })}><Vue b={B} i={i}>{!i && <span className="nb">{B.ph.length > 1 ? `Voir les ${B.ph.length} photos` : 'Agrandir la photo'}</span>}</Vue></div>)}
+            {B.ph.length > 4 && <Bande b={B} />}
           </section>
           <section className="resume"><p className={B.t.length > 260 ? 'long' : undefined}>{B.t}</p>{B.lieu && <p className="lieu">{B.lieu}</p>}</section>
           {B.s.length > 0 && <section className="pieces"><h2>Les pièces, à l’échelle</h2><p>{`Chaque carré représente la surface réelle d’une pièce. Ce n’est pas un plan.${B.reste ? ` Le reste, soit ${nombre(B.m - B.s.reduce((t, p) => t + p[1], 0), 2)} m², comprend ${B.reste}.` : ''}`}</p><div className="echelle" /><ul className="lu">{B.s.map(([n, v], i) => <li key={i}>{`${n}, ${nombre(v)} m²`}</li>)}</ul></section>}

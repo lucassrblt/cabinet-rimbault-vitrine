@@ -59,9 +59,43 @@ if (!calme) { let tp = 0, t0 = 0; (function anime(t = 0) {
   requestAnimationFrame(anime);
 })(); }
 
+// Bande de photos : le défilement est celui du navigateur, les boutons et le repère s'y ajoutent
+const bande = $('.bande'); if (bande) {
+  const vues = [...bande.children], outils = $('.defile'), repere = outils.querySelector('p'), boutons = [...outils.querySelectorAll('button')];
+  let but = null, fini = 0, dit = '';
+  const bout = () => bande.scrollWidth - bande.clientWidth;
+  const va = v => { but = Math.min(v.offsetLeft, bout()); bande.scrollTo({left: but, behavior: calme ? 'instant' : 'smooth'}); };
+  const place = () => {
+    const x = bande.scrollLeft, l = bande.clientWidth, max = bout(), tient = max < 3; outils.hidden = tient; bande.classList.toggle('pilote', !tient); if (tient) return;
+    const la = vues.map((v, i) => Math.min(v.offsetLeft + v.offsetWidth, x + l) - Math.max(v.offsetLeft, x) > v.offsetWidth * .6 ? i + 2 : 0).filter(Boolean), a = la[0], b = la.at(-1);
+    const mot = a === b ? `<b>Photo </b>${a} sur ${B.ph.length}` : `<b>Photos </b>${a} à ${b} sur ${B.ph.length}`; if (a && mot !== dit) repere.innerHTML = dit = mot;
+    boutons[0].setAttribute('aria-disabled', x < 3); boutons[1].setAttribute('aria-disabled', x > max - 3);
+  };
+  boutons.forEach(b => b.onclick = () => {
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    const x = but ?? bande.scrollLeft, l = bande.clientWidth; let v;
+    if (+b.dataset.sens > 0) v = vues.find(v => v.offsetLeft > x + 3 && v.offsetLeft + v.offsetWidth > x + l) || vues.at(-1); // la première qui n'est pas entière
+    else { const k = Math.max(0, vues.findLastIndex(v => v.offsetLeft < x - 3)), d = vues[k].offsetLeft + vues[k].offsetWidth; v = vues.find((v, i) => i === k || d - v.offsetLeft <= l); }
+    va(v);
+  });
+  // Au clavier, la photo choisie se montre en entier
+  bande.addEventListener('focusin', ev => { const v = ev.target.closest('li'), x = bande.scrollLeft; if (v && ev.target.matches(':focus-visible') && (v.offsetLeft < x || v.offsetLeft + v.offsetWidth > x + bande.clientWidth)) va(v); });
+  bande.addEventListener('scroll', () => {
+    clearTimeout(fini); fini = setTimeout(() => { but = null; }, 150); place();
+    const loin = bande.scrollLeft + 2 * bande.clientWidth; vues.forEach(v => { if (v.offsetLeft < loin) v.querySelector('img').loading = 'eager'; }); // les suivantes se préparent dès qu'on défile
+  }, {passive: true});
+  // Un geste horizontal appartient à la bande ; un geste vertical continue de faire défiler la page
+  bande.addEventListener('wheel', ev => { if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) ev.stopPropagation(); }, {passive: true});
+  new ResizeObserver(place).observe(bande); place();
+}
+
 // Photos en grand
 const dia = $('dialog'); let n = 0;
-const montre = k => { n = (k + B.ph.length) % B.ph.length; dia.querySelector('img').src = B.ph[n]; dia.querySelector('img').alt = B.vues[n]; dia.querySelector('span').textContent = `${n + 1} sur ${B.ph.length}`; };
+const grande = dia.querySelector('img'), tour = k => (k + B.ph.length) % B.ph.length, pretes = {};
+const montre = k => {
+  n = tour(k); grande.src = B.ph[n]; grande.alt = B.vues[n]; dia.querySelector('span').textContent = `${n + 1} sur ${B.ph.length}`;
+  [n + 1, n - 1].map(tour).forEach(v => { if (v !== n && !pretes[v]) { pretes[v] = new Image(); pretes[v].src = B.ph[v]; } }); // les voisines sont déjà là quand on avance
+};
 $$('[data-vue]').forEach(b => b.onclick = () => { montre(+b.dataset.vue); dia.showModal(); lenis?.stop(); document.documentElement.classList.add('fige'); });
 dia.onclose = () => { document.documentElement.classList.remove('fige'); lenis?.start(); }; dia.querySelector('.ferme').onclick = () => dia.close();
 dia.querySelectorAll('[data-pas]').forEach(b => b.onclick = () => montre(n + +b.dataset.pas));
@@ -69,8 +103,13 @@ dia.onclick = ev => { if (ev.target === dia || ev.target.tagName === 'IMG' && ho
 // L'image est ajustée dans son cadre : un clic à côté d'elle ferme, comme on s'y attend
 const horsImage = ev => { const i = ev.target, r = i.getBoundingClientRect(), m = 24, w = r.width - 2 * m, h = r.height - 2 * m, k = Math.min(w / i.naturalWidth, h / i.naturalHeight); return Math.abs(ev.clientX - r.left - r.width / 2) > i.naturalWidth * k / 2 || Math.abs(ev.clientY - r.top - r.height / 2) > i.naturalHeight * k / 2; };
 if (B.ph.length < 2) dia.querySelectorAll('[data-pas]').forEach(b => b.hidden = true);
-let x0 = null; dia.ontouchstart = ev => { x0 = ev.touches.length === 1 ? ev.touches[0].clientX : null; };
-dia.ontouchend = ev => { const dx = x0 === null ? 0 : ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) montre(n + (dx < 0 ? 1 : -1)); x0 = null; };
+// La photo suit le doigt, puis la suivante arrive du même côté. Pincer pour agrandir reste possible
+let x0 = null, y0 = 0, dx = 0; const lache = () => { x0 = null; dx = 0; grande.style.translate = ''; };
+const arrive = (de, o) => { if (!calme) grande.animate([{translate: de + 'px 0', opacity: o}, {translate: '0 0', opacity: 1}], {duration: 280, easing: 'cubic-bezier(.2,.7,.1,1)'}); };
+dia.addEventListener('touchstart', ev => { lache(); if (ev.touches.length === 1 && B.ph.length > 1 && !(window.visualViewport?.scale > 1.01)) { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; } }, {passive: true});
+dia.addEventListener('touchmove', ev => { if (x0 === null) return; const x = ev.touches[0].clientX - x0; if (!dx && Math.abs(x) <= Math.max(8, Math.abs(ev.touches[0].clientY - y0))) return; ev.preventDefault(); dx = x; grande.style.translate = dx + 'px 0'; }, {passive: false});
+dia.addEventListener('touchend', () => { const d = dx; lache(); if (Math.abs(d) > 50) { montre(n + (d < 0 ? 1 : -1)); arrive(d < 0 ? 90 : -90, 0); } else if (d) arrive(d, 1); });
+dia.addEventListener('touchcancel', lache);
 dia.onkeydown = ev => { if (ev.key === 'ArrowLeft') montre(n - 1); if (ev.key === 'ArrowRight') montre(n + 1); };
 
 // « Tous nos biens » ramène au bien quitté quand on vient de la liste
