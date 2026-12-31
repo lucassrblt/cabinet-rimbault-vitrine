@@ -38,6 +38,7 @@ Tous passent par `src/pages/api/demande.ts`, qui garde la clé et transmet à l'
 
 - Annonces : dans l'admin de l'agence, jamais ici (voir « Les biens »). Leur traduction en textes du site : `scripts/traduire.mjs`.
 - Photos du site : mettre l'original dans un dossier, puis voir `scripts/photos.mjs`. Une photo remplacée doit changer de nom (cache d'un an).
+- Icône du site : `icon.svg`, `favicon.ico` et `apple-touch-icon.png` dans `public`, appelées par `src/composants/icones.tsx`. Changer la version (`?v=`) à chaque modification.
 - Pages : `src/pages`. Styles : `src/styles`.
 
 ## Avant l'ouverture
