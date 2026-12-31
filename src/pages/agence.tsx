@@ -63,7 +63,7 @@ export default function Agence(habillage: Habillage) {
             </li>
             <li>
               <h3>Nous organisons les visites</h3>
-              <p>Nous accueillons chaque visiteur, nous vous faisons un compte rendu de chaque visite et nous vous transmettons les éventuelles offres.</p>
+              <p>Nous accueillons chaque visiteur, nous vous faisons un compte rendu de chaque visite et nous vous soumettons les offres.</p>
             </li>
             <li>
               <h3>Vous signez chez le notaire</h3>
