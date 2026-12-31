@@ -37,8 +37,8 @@ async function lireApi() {
     const g = gardees[b.reference]; if (g && g.liste === lue(b) && Date.now() - g.le < UN_JOUR) { fiches[b.reference] = g; continue; }
     fiches[b.reference] = { bien: await appel(`/${encodeURIComponent(b.reference)}`), le: Date.now(), liste: '' }; relues++;
   }
-  // La vue ajoutée change la date du bien : on note la liste d'après, sauf si le bien lui-même a changé entre-temps
-  if (relues) { const apres = await appel('?limit=100'); for (const b of avant) { const x = apres.find(y => y.reference === b.reference); if (x && !fiches[b.reference].liste && sansDate(x) === sansDate(b)) fiches[b.reference].liste = lue(x); } }
+  // La vue ajoutée change la date du bien : on note la liste d'après, sauf si le bien lui-même a changé entre-temps (date de plus de 3 s après la lecture, car la liste ne montre pas tout)
+  if (relues) { const apres = await appel('?limit=100'); for (const b of avant) { const x = apres.find(y => y.reference === b.reference); if (x && !fiches[b.reference].liste && sansDate(x) === sansDate(b) && !(Date.parse(x.updatedAt) > fiches[b.reference].le + 3000)) fiches[b.reference].liste = lue(x); } }
   fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(path.join(CACHE, 'fiches.json'), JSON.stringify(fiches));
   return { source: `API, ${relues} fiches lues`, biens: Object.values(fiches).map(x => x.bien), vendus: await appel('?status=VENDU&limit=100') };
 }
