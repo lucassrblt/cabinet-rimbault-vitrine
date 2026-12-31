@@ -96,12 +96,12 @@ export default function Accueil(habillage: Habillage) {
               <h2>Écrivez-nous</h2>
               <p>Vous préférez appeler&nbsp;?<br /><a className="lien" href="tel:+33173645610">01 73 64 56 10</a></p>
             </div>
-            <form noValidate>
+            <form noValidate><input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
               <fieldset><legend>Votre projet</legend><label><input type="radio" name="projet" value="visiter" defaultChecked /><span>Acheter ou visiter</span></label><label><input type="radio" name="projet" value="vendre" /><span>Vendre</span></label><label><input type="radio" name="projet" value="bailleur" /><span>Mettre en location</span></label><label><input type="radio" name="projet" value="locataire" /><span>Chercher une location</span></label></fieldset>
-              <label className="ch">Votre nom<input name="nom" autoComplete="name" required /></label>
+              <label className="ch">Votre nom<input name="nom" autoComplete="name" maxLength={80} required /></label>
               <label className="ch">Votre téléphone ou votre e-mail<input name="joindre" required /></label>
               <label className="ch grand" id="adresse" hidden>Adresse et surface du bien<input name="adresse" autoComplete="street-address" /></label>
-              <label className="ch grand">Votre message<textarea name="message" rows={4} /></label>
+              <label className="ch grand">Votre message<textarea name="message" rows={4} maxLength={2000} /></label>
               <p className="grand usage">Nous vous répondons sous 48 h ouvrées. Vos informations servent uniquement à traiter votre demande.{' '}<a className="lien" href="/confidentialite">En savoir plus</a></p>
               <div className="grand envoi">
                 <button className="btn creme">Envoyer votre demande</button>

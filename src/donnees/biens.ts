@@ -1,7 +1,7 @@
 import donnees from './annonces.json'; // écrit par scripts/annonces.mjs avant chaque fabrication
 
 export type Annonce = {
-  id: string; surnom?: string; x?: boolean; loc?: boolean; offre?: string;
+  id: string; ref: string; surnom?: string; accroche: string; x?: boolean; loc?: boolean; offre?: string;
   type: string; n: number; pieces?: string; q: string; pres: string; m: number; p: number;
   net?: number; pct?: string; honoraires?: string; ch?: number; depot?: number; bail?: number; lieux?: number; // honoraires de l'acquéreur ; provision, dépôt et honoraires d'une location
   ph: string[]; vues: string[]; court: string; infos?: string; t: string; lieu: string; f: string[];

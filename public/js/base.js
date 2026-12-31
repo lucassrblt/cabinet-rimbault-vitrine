@@ -43,7 +43,7 @@ function menuMobile() {
   menu.onclick = ev => { if (ev.target.closest('a')) bascule(false); };
   addEventListener('keydown', ev => { if (ev.key === 'Escape' && menu.classList.contains('ouvert')) { bascule(false); ouvre.focus(); } });
 }
-// Contrôle, envoi et confirmation d'une demande. Maquette : rien n'est envoyé ; ?echec montre le message d'échec
+// Contrôle, envoi et confirmation d'une demande
 function formulaire() {
   const form = $('form'), etat = form.querySelector('.etat'), bouton = form.querySelector('.envoi .btn'), dit = bouton.textContent;
   const joignable = v => /^\S+@\S+\.\S{2,}$/.test(v) || (/^[+\d\s.()-]+$/.test(v) && v.replace(/\D/g, '').length >= 10), rempli = v => v;
@@ -62,17 +62,19 @@ function formulaire() {
     champs.forEach(c => montre(c, !juste(c))); etat.textContent = '';
     const premier = champs.find(c => !juste(c)); if (premier) { premier.el.focus(); return; }
     bouton.disabled = true; bouton.textContent = 'Envoi en cours…';
-    setTimeout(() => {
+    // Ce que contient le formulaire part vers src/pages/api/demande.ts ; la confirmation n'apparaît que si l'API de l'agence l'a enregistré
+    const envoi = JSON.stringify({...Object.fromEntries(new FormData(form)), page: location.pathname});
+    fetch('/api/demande', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: envoi, signal: AbortSignal.timeout(12000)}).then(r => r.ok && r.json()).then(r => r?.ok === true, () => false).then(parti => {
       bouton.disabled = false; bouton.textContent = dit;
-      if (location.search.includes('echec')) { etat.textContent = 'Votre demande n’est pas partie. Réessayez, ou appelez-nous au 01 73 64 56 10.'; bouton.focus(); return; }
+      if (!parti) { etat.textContent = 'Votre demande n’est pas partie. Réessayez, ou appelez-nous au 01 73 64 56 10.'; bouton.focus(); return; }
       const merci = document.createElement('div'); merci.className = 'merci'; merci.tabIndex = -1; merci.setAttribute('role', 'status');
-      merci.innerHTML = '<h3>Votre demande est envoyée</h3><p>Nous vous répondons sous 48 h ouvrées, à ce contact&nbsp;: <b></b></p><p class="usage">Version de travail&nbsp;: rien n’a été envoyé.</p><button class="btn trait" type="button">Écrire une autre demande</button>';
+      merci.innerHTML = '<h3>Votre demande est envoyée</h3><p>Nous vous répondons sous 48 h ouvrées, à ce contact&nbsp;: <b></b></p><button class="btn trait" type="button">Écrire une autre demande</button>';
       merci.querySelector('b').textContent = form.querySelector('[name=joindre]').value.trim();
       merci.querySelector('button').onclick = () => { merci.remove(); form.hidden = false; form.querySelectorAll('textarea').forEach(t => t.value = ''); (form.querySelector('textarea') || champs[0].el).focus(); };
       form.hidden = true; form.after(merci); merci.focus({preventScroll: true});
       // La page a raccourci : on attend sa nouvelle hauteur avant de vérifier que la confirmation est bien visible
       setTimeout(() => { lenis?.resize(); const r = merci.getBoundingClientRect(); if (r.top < 100 || r.bottom > innerHeight) lenis ? lenis.scrollTo(merci, {offset: -140}) : merci.scrollIntoView({block: 'center'}); }, 120);
-    }, 700);
+    });
   };
 }
 

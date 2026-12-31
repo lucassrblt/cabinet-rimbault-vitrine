@@ -12,6 +12,7 @@ const enLettres = (d, o) => jour(d).toLocaleDateString('fr-FR', { timeZone: 'UTC
 
 const TYPES = { APPARTEMENT: 'Appartement', MAISON: 'Maison', VILLA: 'Villa', TERRAIN: 'Terrain', LOCAL_COMMERCIAL: 'Boutique', BUREAUX: 'Bureaux', IMMEUBLE: 'Immeuble', PARKING: 'Parking', CAVE: 'Cave', LOFT: 'Loft', ATELIER: 'Atelier', PROPRIETE: 'Propriété' };
 const QUARTIERS = { bourguignons: 'Quartier des Bourguignons', agnettes: 'Quartier des Agnettes', impressionnistes: 'Quartier des Impressionnistes', 'gabriel peri': 'Quartier Gabriel Péri', moliere: 'Quartier Molière', voltaire: 'Quartier Voltaire', becon: 'Quartier Bécon', flachat: 'Quartier Flachat' };
+const HABITABLES = ['APPARTEMENT', 'MAISON', 'VILLA', 'LOFT', 'PROPRIETE']; // balcon et terrasse y sont toujours dits, par oui ou par non
 const EXPO = { NORD: 'Nord', SUD: 'Sud', EST: 'Est', OUEST: 'Ouest', NORD_EST: 'Nord-est', NORD_OUEST: 'Nord-ouest', SUD_EST: 'Sud-est', SUD_OUEST: 'Sud-ouest' };
 const CUISINE = { SEPAREE: 'Indépendante', OUVERTE: 'Ouverte sur le séjour', AMERICAINE: 'Ouverte sur le séjour', EQUIPEE: 'Équipée', AMENAGEE: 'Aménagée', COIN_CUISINE: 'Coin cuisine' };
 const ENERGIE = { GAZ: 'au gaz', ELECTRIQUE: 'électrique', FIOUL: 'au fioul', BOIS: 'au bois', POMPE_A_CHALEUR: 'par pompe à chaleur', GEOTHERMIE: 'par géothermie', SOLAIRE: 'solaire', CHAUFFAGE_URBAIN: 'urbain' };
@@ -47,7 +48,7 @@ export function traduire(b) {
   if (!nu(b.siteName)) manque('nom du bien'); if (!nu(b.sitePresentation)) manque('présentation'); if (!nu(b.locationHint)) manque('repère');
   const rdc = c.floorIsRezDeChaussee || c.floor === 0, etage = rdc ? 'Rez-de-chaussée' : c.floor ? `${rang(c.floor)} étage` : '', monte = a.hasElevator && !rdc ? ' avec ascenseur' : '';
   if (!etage && !['Maison', 'Terrain'].includes(type)) manque('étage');
-  const annexes = [a.hasParking && 'parking', a.hasGarage && 'garage', a.hasBox && 'box', a.hasCellar && 'cave'].filter(Boolean), dehors = [a.hasTerrace && 'terrasse', a.hasBalcony && 'balcon', a.hasGarden && 'jardin', a.hasLoggia && 'loggia'].filter(Boolean), avec = [...dehors, ...annexes];
+  const annexes = [a.hasParking && 'parking', a.hasGarage && 'garage', a.hasBox && 'box', a.hasCellar && 'cave'].filter(Boolean), terrasse = a.hasTerrace || a.hasRoofTerrace, dehors = [terrasse && 'terrasse', a.hasBalcony && 'balcon', a.hasGarden && 'jardin', a.hasLoggia && 'loggia'].filter(Boolean), avec = [...dehors, ...annexes];
   const faits = [c.yearBuilt && `${type === 'Maison' ? 'Construction' : 'Immeuble'} de ${c.yearBuilt}`, etage && bas(etage) + monte].filter(Boolean).join(', ');
   const court = nu(b.shortDescription) || [faits && `${maj(faits)}.`, avec.length && `Avec ${liste(avec)}.`].filter(Boolean).join(' ');
 
@@ -71,7 +72,7 @@ export function traduire(b) {
     ...un('Étage', etage && (rdc ? etage : `${rang(c.floor)}${total}${monte && ',' + monte}`)), ...un('Niveaux', c.levelsCount > 1 && c.levelsCount),
     ...un('Séjour', c.surfaceSejour && m2(c.surfaceSejour)), ...un('Cuisine', [CUISINE[c.kitchenType], c.surfaceCuisine && m2(c.surfaceCuisine)].filter(Boolean).join(', ')),
     ...un(c.bedrooms > 1 ? 'Chambres' : 'Chambre', c.bedrooms), ...un(c.bathrooms > 1 ? 'Salles de bains' : 'Salle de bains', c.bathrooms), ...un(c.showerRooms > 1 ? 'Salles d’eau' : 'Salle d’eau', c.showerRooms), ...un(c.toiletsSeparate ? 'Toilettes séparées' : 'Toilettes', c.toilets),
-    ...un('Exposition', EXPO[c.orientation]), ...un('Extérieur', maj(liste(dehors))), ...un('Chauffage', [{ INDIVIDUEL: 'Individuel', COLLECTIF: 'Collectif', MIXTE: 'Mixte' }[e.heatingType], ENERGIE[e.heatingEnergy]].filter(Boolean).join(' ')),
+    ...un('Exposition', EXPO[c.orientation]), ...(HABITABLES.includes(b.propertyType) ? [['Balcon', a.hasBalcony ? 'Oui' : 'Non'], ['Terrasse', terrasse ? 'Oui' : 'Non']] : []), ...un('Extérieur', maj(liste(dehors.filter(x => !HABITABLES.includes(b.propertyType) || !['balcon', 'terrasse'].includes(x))))), ...un('Chauffage', [{ INDIVIDUEL: 'Individuel', COLLECTIF: 'Collectif', MIXTE: 'Mixte' }[e.heatingType], ENERGIE[e.heatingEnergy]].filter(Boolean).join(' ')),
     ...un(annexes.length > 1 ? 'Annexes' : 'Annexe', places), ...un('En option', b.optionLabel && `${b.optionLabel}${b.optionPrice ? `, ${milliers(b.optionPrice)}` : ''}`), ...un('Travaux récents', nu(b.recentWorks)), ...un('Référence', b.reference),
   ];
   const procedure = !o.coprProcedure ? 'Aucune' : nu(o.coprProcedureDetails) || agence.procedure || 'Oui';
@@ -84,8 +85,10 @@ export function traduire(b) {
   const pieces = (b.rooms_details || []).filter(r => r.surface).sort((x, y) => x.order - y.order); if (pieces.length < 2 && n > 1) manque('surface de chaque pièce');
 
   const mots = nu(c.roomsLabel) || (n > 1 ? `${n} pièces` : ''), id = cle(`${type} ${mots} ${nu(b.reference).replace(/[^\da-z]/gi, '')}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // Titre d'un bien sans nom : « Appartement 3 pièces avec terrasse », sinon son stationnement, sinon son étage
+  const plus = dehors.length ? dehors : annexes.filter(x => x !== 'cave'), accroche = [type, mots, plus.length ? `avec ${liste(plus)}` : etage && (rdc ? 'en rez-de-chaussée' : `au ${etage}`)].filter(Boolean).join(' ');
   const bien = Object.fromEntries(Object.entries({
-    id, surnom: nu(b.siteName), x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
+    id, ref: nu(b.reference), surnom: nu(b.siteName), accroche, x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
     q, pres: nu(b.locationHint) || q || 'Asnières-sur-Seine', m: c.surface, p: loc && !f.chargesIncluses ? f.price + f.charges : f.price,
     ...(loc && { ch: f.charges, depot: f.depot, bail: f.tenantFees, lieux: f.inventoryFees }),
     net: acq && complet ? f.price - f.honoraires : 0, pct: acq && complet ? nombre(f.honorairesPct) : '', honoraires, court, t: nu(b.sitePresentation) || agence.t || court, lieu: nu(b.surroundings) || agence.lieu,
