@@ -85,10 +85,8 @@ export function traduire(b) {
   const pieces = (b.rooms_details || []).filter(r => r.surface).sort((x, y) => x.order - y.order); if (pieces.length < 2 && n > 1) manque('surface de chaque pièce');
 
   const mots = nu(c.roomsLabel) || (n > 1 ? `${n} pièces` : ''), id = cle(`${type} ${mots} ${nu(b.reference).replace(/[^\da-z]/gi, '')}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  // Titre d'un bien sans nom : « Appartement 3 pièces avec terrasse », sinon son stationnement, sinon son étage
-  const plus = dehors.length ? dehors : annexes.filter(x => x !== 'cave'), accroche = [type, mots, plus.length ? `avec ${liste(plus)}` : etage && (rdc ? 'en rez-de-chaussée' : `au ${etage}`)].filter(Boolean).join(' ');
   const bien = Object.fromEntries(Object.entries({
-    id, ref: nu(b.reference), surnom: nu(b.siteName), accroche, x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
+    id, ref: nu(b.reference), surnom: nu(b.siteName), x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
     q, pres: nu(b.locationHint) || q || 'Asnières-sur-Seine', m: c.surface, p: loc && !f.chargesIncluses ? f.price + f.charges : f.price,
     ...(loc && { ch: f.charges, depot: f.depot, bail: f.tenantFees, lieux: f.inventoryFees }),
     net: acq && complet ? f.price - f.honoraires : 0, pct: acq && complet ? nombre(f.honorairesPct) : '', honoraires, court, t: nu(b.sitePresentation) || agence.t || court, lieu: nu(b.surroundings) || agence.lieu,

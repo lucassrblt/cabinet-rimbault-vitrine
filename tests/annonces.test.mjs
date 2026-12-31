@@ -21,7 +21,7 @@ const avec = (o = {}) => ({ ...MODELE, ...Object.fromEntries(Object.entries(o).m
 
 test('un bien sans les champs du site : tout est calculé ou masqué', () => {
   const { bien: b, refus, manques, photos } = traduire(MODELE);
-  assert.equal(refus, ''); assert.equal(b.id, 'appartement-2-pieces-00001'); assert.equal(b.surnom, undefined); assert.equal(b.ref, '00.001'); assert.equal(b.accroche, 'Appartement 2 pièces au 2e étage'); assert.equal(b.q, 'Quartier des Impressionnistes'); assert.equal(b.net, 190000); assert.equal(b.an, 2023);
+  assert.equal(refus, ''); assert.equal(b.id, 'appartement-2-pieces-00001'); assert.equal(b.surnom, undefined); assert.equal(b.ref, '00.001'); assert.equal(b.q, 'Quartier des Impressionnistes'); assert.equal(b.net, 190000); assert.equal(b.an, 2023);
   assert.equal(b.t, 'Dans résidence, très beau 2 pièces de 40,50\u00a0m².'); assert.equal(b.lieu, 'Proche métro Essai et parcs.'); assert.doesNotMatch(JSON.stringify(b), /Inventée|Fausse|undefined/);
   assert.deepEqual(b.f, ['2e étage avec ascenseur', '1 chambre']); assert.deepEqual(b.c.find(x => x[0] === 'Procédure en cours')[1], 'Impayés de charges');
   assert.match(photos[0].url, /a\.jpg/); assert(manques.includes('nom du bien'));
@@ -44,12 +44,10 @@ test('honoraires, énergie, locations, boutique, refus, ventes', () => {
 });
 
 test('balcon et terrasse : oui ou non ; annexes : cave et stationnement', () => {
-  const l = o => Object.fromEntries(traduire(avec(o)).bien.l), a = o => traduire(avec(o)).bien.accroche;
+  const l = o => Object.fromEntries(traduire(avec(o)).bien.l);
   assert.deepEqual([l().Balcon, l().Terrasse, l().Annexe, l().Extérieur], ['Non', 'Non', 'Cave', undefined]);
   const x = l({ amenities: { hasBalcony: true, hasRoofTerrace: true, hasGarden: true, hasParking: true } }); assert.deepEqual([x.Balcon, x.Terrasse, x.Extérieur, x.Annexes], ['Oui', 'Oui', 'Jardin', 'Parking et cave']);
   assert.equal(l({ propertyType: 'LOCAL_COMMERCIAL' }).Balcon, undefined);
-  assert.equal(a({ amenities: { hasTerrace: true, hasGarden: true, hasParking: true } }), 'Appartement 2 pièces avec terrasse et jardin'); assert.equal(a({ amenities: { hasParking: true } }), 'Appartement 2 pièces avec parking');
-  assert.equal(a({ characteristics: { rooms: 1, floor: 0 } }), 'Studio en rez-de-chaussée');
 });
 
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'annonces-')), sortie = path.join(dossier, 'src/donnees/annonces.json');
