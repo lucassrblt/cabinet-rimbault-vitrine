@@ -25,7 +25,8 @@ Mur fermé, rien n'est indexé par Google.
 - `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur, pour la fabrication **et** pour les fonctions (formulaires). La clé n'entre dans aucune page.
 - `ANNONCES_FICHIER=<export.json>` : lit un export de la base à la place, pour travailler sans l'API.
 - API en panne, clé refusée ou aucune annonce : la fabrication échoue et le site en ligne reste tel quel.
-- Un bien modifié dans l'admin apparaît à la fabrication suivante.
+- Un bien modifié dans l'admin apparaît à la fabrication suivante. L'agent la lance avec « Mettre le site à jour » : l'admin appelle un lien de fabrication (« build hook ») de l'hébergeur.
+- `public/mise-a-jour.json`, écrit à chaque fabrication, ne contient que la date des annonces. L'admin le lit pour dire si le site est à jour : il passe donc le mur.
 - Ouvrir une fiche de l'API ajoute une vue à son compteur : une fiche inchangée depuis moins d'un jour n'est pas relue.
 - Un champ vide est calculé ou masqué. La fabrication écrit ce qui manque, bien par bien.
 - « Nos dernières ventes » s'affiche à partir de trois ventes réelles.

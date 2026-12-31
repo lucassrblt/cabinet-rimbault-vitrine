@@ -67,14 +67,16 @@ fs.writeFileSync(path.join(dossier, 'reseau.mjs'), `const vrai = fetch; globalTh
 const lance = (env = {}) => new Promise(ok => execFile('node', ['--import', path.join(dossier, 'reseau.mjs'), 'scripts/annonces.mjs'], { env: { ...process.env, ANNONCES_FICHIER: '', ANNONCES_DOSSIER: dossier, PUBLIC_API_URL: `http://127.0.0.1:${s.address().port}/api/public`, PUBLIC_API_KEY: 'cle-d-essai', ...env } }, (e, a, b) => ok({ code: e?.code || 0, dit: a + b })));
 
 test('lecture de l’API : peu de vues ajoutées, et jamais de site vidé', { timeout: 60000 }, async () => {
+  const jour = path.join(dossier, 'public/mise-a-jour.json'), debut = Date.now();
   let r = await lance(); assert.equal(r.code, 0, r.dit); assert.equal(fiches, 1);
+  const date = JSON.parse(fs.readFileSync(jour, 'utf8')), lu = Date.parse(date.donnees); assert.deepEqual(Object.keys(date), ['donnees']); assert(lu >= debut && lu <= Date.now());
   const { annonces: [b], tailles } = JSON.parse(fs.readFileSync(sortie, 'utf8')); assert.deepEqual(tailles[b.ph[0]].largeurs, [480, 800, 900]);
   const photo = path.join(dossier, 'public/photos', `${b.ph[0]}-900.webp`); assert.equal((await sharp(photo).metadata()).exif, undefined);
   r = await lance(); assert.equal(r.code, 0, r.dit); assert.equal(fiches, 1, 'une fiche inchangée n’est pas relue');
   prix = 190000; r = await lance(); assert.equal(fiches, 2); assert.equal(JSON.parse(fs.readFileSync(sortie, 'utf8')).annonces[0].p, 190000);
-  const avant = fs.readFileSync(sortie, 'utf8'); assert.doesNotMatch(avant, /cle-d-essai|https:/);
+  const avant = fs.readFileSync(sortie, 'utf8'), jourAvant = fs.readFileSync(jour, 'utf8'); assert.doesNotMatch(avant, /cle-d-essai|https:/);
   const garde = async (env, mot) => { const x = await lance(env); assert.equal(x.code, 1); assert.match(x.dit, mot); assert.doesNotMatch(x.dit, /cle-d-essai/); assert.equal(fs.readFileSync(sortie, 'utf8'), avant); assert(fs.existsSync(photo)); };
   await garde({ PUBLIC_API_KEY: 'fausse' }, /401/); await garde({ PUBLIC_API_KEY: '' }, /absente/);
-  etat = 'panne'; await garde({}, /500/); etat = 'vide'; await garde({}, /Aucun bien/);
+  etat = 'panne'; await garde({}, /500/); etat = 'vide'; await garde({}, /Aucun bien/); assert.equal(fs.readFileSync(jour, 'utf8'), jourAvant, 'un échec ne change pas la date');
   assert(!demandes.some(u => u.includes('cle')));
 });

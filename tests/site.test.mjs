@@ -31,6 +31,7 @@ test('mur fermé pour tout le monde, même sans réglage', async () => {
   for (const u of ['/', '/biens', '/inconnue']) { const r = await cas[1](u); assert.equal(r.status, 200); assert.match(r.headers.get('x-robots-tag'), /noindex/); }
   assert.match(await (await cas[1]('/robots.txt')).text(), /Disallow: \/\n/);
   for (const f of readdirSync('public/maintenance')) assert.equal((await cas[1](`/maintenance/${f}`)).status, 200, f);
+  for (const va of cas) { const r = await va('/mise-a-jour.json'), t = await r.text(); assert.match(t, /^\{"donnees":"[\d:.TZ-]+"\}\n$/, 'une date, rien d’autre'); assert.match(r.headers.get('x-robots-tag'), /noindex/); }
   const mur = await (await cas[0]('/')).text();
   for (const [u, genre] of Object.entries(ICONES)) {
     assert(mur.includes(`href="${u}?v=`), `${u} : absente de la page du mur`);
