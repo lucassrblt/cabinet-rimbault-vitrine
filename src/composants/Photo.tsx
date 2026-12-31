@@ -18,8 +18,8 @@ const PLACES = {
 };
 
 /** `vite` : photo visible dès l'arrivée, chargée en priorité. Les autres attendent qu'on s'en approche. */
-export function Photo({ nom, petit, alt, place, vite }: { nom: string; petit?: string; alt: string; place: keyof typeof PLACES; vite?: boolean }) {
+export function Photo({ nom, petit, alt, place, vite, sizes = PLACES[place] }: { nom: string; petit?: string; alt: string; place: keyof typeof PLACES; vite?: boolean; sizes?: string }) {
   const { l, h } = taille(nom);
-  const img = <img src={adresse(nom, 1200)} srcSet={jeu(nom)} sizes={PLACES[place]} width={l} height={h} alt={alt} decoding="async" {...(vite ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />;
+  const img = <img src={adresse(nom, 1200)} srcSet={jeu(nom)} sizes={sizes} width={l} height={h} alt={alt} decoding="async" {...(vite ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const })} />;
   return petit ? <picture><source media="(max-width:860px)" srcSet={jeu(petit)} sizes="100vw" />{img}</picture> : img;
 }

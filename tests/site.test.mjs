@@ -77,6 +77,15 @@ test('« Accueil » : premier lien du menu sur chaque page, marqué sur l’accu
     assert(t.includes('<b>Le site</b><a href="/">Accueil</a>'), `${u} : absent du pied de page`);
   }
 });
+test('fiches : toutes les photos du bien sont dans la page, décrites et dans l’ordre', async () => {
+  const va = await lance(4808, { MAINTENANCE_MODE: 'off' });
+  for (const b of BIENS) {
+    const t = await (await va(`/${b.id}`)).text(), vues = [...t.matchAll(/<button[^>]*data-vue="(\d+)"[^>]*>\s*<img([^>]*)>/g)];
+    assert.deepEqual(vues.map(v => +v[1]), b.ph.map((_, i) => i), `${b.id} : ${vues.length} photos sur ${b.ph.length}`);
+    for (const [i, [, , img]] of vues.entries()) { assert(img.includes(`/photos/${b.ph[i]}-`), `${b.id}, photo ${i + 1}`); assert.match(img, /alt="[^"]{10,}"/); assert.match(img, /width="\d+" height="\d+"/); assert.equal(/loading="lazy"/.test(img), i > 0); }
+    assert.equal(t.includes('class="bande"'), b.ph.length > 4, `${b.id} : bande au-delà de quatre photos`);
+  }
+});
 test('formulaires : la demande arrive à l’API, la clé reste au serveur', async () => {
   const recues = []; let code = 201;
   const api = http.createServer((q, r) => { let t = ''; q.on('data', d => { t += d; }).on('end', () => { recues.push({ u: q.url, clef: q.headers['x-api-key'], ...JSON.parse(t) }); r.statusCode = code; r.end('{"success":true}'); }); });
