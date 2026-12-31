@@ -7,7 +7,7 @@ import { after, describe, test } from 'node:test';
 
 const serveurs = [];
 async function lance(port, env) {
-  const p = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', port, '-H', 'localhost'], { env: { ...process.env, MAINTENANCE_MODE: '', MAINTENANCE_BYPASS_TOKEN: '', ...env }, stdio: 'ignore' }), base = `http://localhost:${port}`;
+  const p = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', port, '-H', 'localhost'], { env: { ...process.env, MAINTENANCE_MODE: '', MAINTENANCE_BYPASS_TOKEN: '', PUBLIC_API_URL: '', PUBLIC_API_KEY: '', SITE_REFRESH_TOKEN: '', ...env }, stdio: 'ignore' }), base = `http://localhost:${port}`;
   serveurs.push(p);
   for (let i = 0; i < 100; i++) try { await fetch(`${base}/robots.txt`); return (u, o = {}) => fetch(base + u, { redirect: 'manual', signal: AbortSignal.timeout(10000), ...o }); } catch { await new Promise(ok => setTimeout(ok, 200)); }
   throw Error('Le serveur ne démarre pas');
@@ -16,7 +16,7 @@ after(() => serveurs.forEach(p => p.kill()));
 const { annonces: BIENS, ventes: VENTES } = JSON.parse(readFileSync('src/donnees/annonces.json', 'utf8')), FICHES = BIENS.map(b => `/${b.id}`), PHOTO = `/photos/${BIENS[0].ph[0]}-480.webp`;
 const JETON = 'jeton-d-essai', pages = ['/', '/biens', '/agence', '/estimer', '/mentions-legales', '/confidentialite', ...FICHES];
 const EXEMPLES = ['maison-becon', '3-pieces-mairie', '2-pieces-quais', '3-pieces-flachat', 'studio-quatre-routes', 'location-2-pieces', 'location-studio-meuble'].map(e => `/exemple-${e}`); // les annonces inventées d'avant
-const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/maintenance/icone.svg', '/icon.svg/', '/icon.svg/x', '/icon.png', '/favicon.ico/x', '/apple-touch-icon-precomposed.png', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '/api/demande', '//biens', '/%62iens', '/BIENS'];
+const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/maintenance/icone.svg', '/icon.svg/', '/icon.svg/x', '/icon.png', '/favicon.ico/x', '/apple-touch-icon-precomposed.png', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '/api/demande', '/api/photo?nom=x', '/mise-a-jour.json', '//biens', '/%62iens', '/BIENS'];
 const ICONES = { '/favicon.ico': 'image/x-icon', '/icon.svg': 'image/svg+xml', '/apple-touch-icon.png': 'image/png' }; // les seuls fichiers hors de /maintenance que le mur laisse passer
 const muree = t => t.includes('<h1>Site en cours de développement</h1>') && !t.includes(BIENS[0].id);
 
@@ -31,7 +31,7 @@ test('mur fermé pour tout le monde, même sans réglage', async () => {
   for (const u of ['/', '/biens', '/inconnue']) { const r = await cas[1](u); assert.equal(r.status, 200); assert.match(r.headers.get('x-robots-tag'), /noindex/); }
   assert.match(await (await cas[1]('/robots.txt')).text(), /Disallow: \/\n/);
   for (const f of readdirSync('public/maintenance')) assert.equal((await cas[1](`/maintenance/${f}`)).status, 200, f);
-  for (const va of cas) { const r = await va('/mise-a-jour.json'), t = await r.text(); assert.match(t, /^\{"donnees":"[\d:.TZ-]+"\}\n$/, 'une date, rien d’autre'); assert.match(r.headers.get('x-robots-tag'), /noindex/); }
+  for (const va of cas) for (const o of [{}, { method: 'POST' }, { method: 'POST', headers: { authorization: 'Bearer ' } }, { method: 'POST', headers: { authorization: 'Bearer undefined' } }]) { const r = await va('/api/actualiser', o); assert.equal(r.status, 401); assert.equal(await r.text(), '{"ok":false}'); }
   const mur = await (await cas[0]('/')).text();
   for (const [u, genre] of Object.entries(ICONES)) {
     assert(mur.includes(`href="${u}?v=`), `${u} : absente de la page du mur`);
@@ -103,6 +103,6 @@ test('formulaires : la demande arrive à l’API, la clé reste au serveur', asy
 });
 test('aucun code ne garde un exemple, une clé ou l’adresse de la base', () => {
   const fichiers = d => readdirSync(d, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`);
-  for (const f of [...fichiers('.next/static'), ...fichiers('public/js')]) assert.doesNotMatch(readFileSync(f, 'utf8'), /exemple-(maison|studio|location|\d)|supabase|PUBLIC_API|X-API-Key/, f);
+  for (const f of [...fichiers('.next/static'), ...fichiers('public/js')]) assert.doesNotMatch(readFileSync(f, 'utf8'), /exemple-(maison|studio|location|\d)|supabase|PUBLIC_API|X-API-Key|SITE_REFRESH/, f);
 });
 });

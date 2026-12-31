@@ -1,5 +1,3 @@
-import donnees from './annonces.json'; // écrit par scripts/annonces.mjs avant chaque fabrication
-
 export type Annonce = {
   id: string; ref: string; surnom?: string; x?: boolean; loc?: boolean; offre?: string;
   type: string; n: number; pieces?: string; q: string; pres: string; m: number; p: number;
@@ -14,7 +12,7 @@ export const euros = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a
 export const nombre = (n: number, k = n % 1 ? 2 : 0) => n.toFixed(k).replace('.', ',');
 
 // Tout ce qui se déduit d'une annonce
-export const LISTE: Bien[] = (donnees.annonces as unknown as Annonce[]).map(b => {
+export function completer(b: Annonce): Bien {
   const pieces = b.pieces || (b.n > 1 ? `${b.n} pièces` : ''), nom = pieces ? `${b.type} ${pieces}` : b.type;
   const titre = `${b.type === 'Appartement' && pieces ? pieces : nom} de ${Math.round(b.m)}\u00a0m²`;
   // Location : honoraires du locataire au mètre carré, selon le barème du 16 janvier 2026
@@ -28,6 +26,4 @@ export const LISTE: Bien[] = (donnees.annonces as unknown as Annonce[]).map(b =>
     hon: b.honoraires ? b.honoraires : b.loc ? `Charges comprises, dont ${euros(ch)} de provision. Honoraires à la charge du locataire : ${exact(bail + lieux)}, dont ${exact(lieux)} pour l’état des lieux.`
       : b.net ? `Honoraires : ${b.pct} % TTC du prix hors honoraires, à la charge de l’acquéreur. Prix hors honoraires : ${euros(b.net)}.` : 'Honoraires à la charge du vendeur.',
   };
-});
-// Les ventes réelles, montrées à partir de trois
-export const VENTES = (donnees.ventes as string[][]).length < 3 ? [] : donnees.ventes as string[][];
+}

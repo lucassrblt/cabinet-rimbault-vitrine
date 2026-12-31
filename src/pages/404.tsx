@@ -1,13 +1,14 @@
 import { Page } from '../composants/Page';
 import { Pied } from '../composants/Pied';
 import { Carte } from '../composants/Bien';
-import { LISTE } from '../donnees/biens';
+import type { Bien } from '../donnees/biens';
+import { FRAICHEUR, lire } from '../donnees/direct';
 import { type Habillage, habille } from '../habillage';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
-export const getStaticProps = () => ({ props: habille('fiche introuvable', ['bien', 'annexe'], 'entete') });
+export const getStaticProps = async () => ({ props: { ...habille('fiche introuvable', ['bien', 'annexe'], 'entete'), liste: (await lire()).liste.slice(0, 2) }, revalidate: FRAICHEUR });
 
-export default function Introuvable(habillage: Habillage) {
+export default function Introuvable({ liste, ...habillage }: Habillage & { liste: Bien[] }) {
   return (
     <Page page="/404" habillage={habillage} titre="Page introuvable, Cabinet Rimbault" horsIndex>
       <main>
@@ -19,7 +20,7 @@ export default function Introuvable(habillage: Habillage) {
         </section>
         <section className="autres">
           <h2>Nos biens en ce moment</h2>
-          <div id="proposes">{LISTE.slice(0, 2).map(b => <Carte b={b} key={b.id} />)}</div>
+          <div id="proposes">{liste.map(b => <Carte b={b} key={b.id} />)}</div>
         </section>
         <section className="bas"><Pied /></section>
       </main>

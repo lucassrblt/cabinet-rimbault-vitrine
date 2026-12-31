@@ -9,19 +9,19 @@
     "annonces": "node scripts/annonces.mjs",
     "build": "npm run annonces && next build && npm test",
     "start": "next start",
-    "test": "node --test tests/annonces.test.mjs tests/site.test.mjs",
+    "test": "node --test tests/annonces.test.mjs tests/site.test.mjs tests/direct.test.mjs",
     "photos": "node scripts/photos.mjs"
   },
   "dependencies": {
     "next": "16.3.8",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "sharp": "0.35.6",
     "typescript": "^5"
   }
 }

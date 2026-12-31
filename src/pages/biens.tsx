@@ -1,17 +1,17 @@
 import { Page } from '../composants/Page';
 import { Pied } from '../composants/Pied';
 import { Carte } from '../composants/Bien';
-import { type Bien, LISTE } from '../donnees/biens';
+import type { Bien } from '../donnees/biens';
+import { FRAICHEUR, lire } from '../donnees/direct';
 import { filAriane } from '../donnees/site';
 import { type Habillage, habille } from '../habillage';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
-export const getStaticProps = () => ({ props: habille('fiche liste trait-fin', ['bien'], 'liste') });
+export const getStaticProps = async () => ({ props: { ...habille('fiche liste trait-fin', ['bien'], 'liste'), liste: (await lire()).liste }, revalidate: FRAICHEUR });
 
-// Tous les biens sur une page, sans filtre. S'il y a des locations, elles forment un second groupe
-const GROUPES = ([['a-vendre', 'À vendre', LISTE.filter(b => !b.loc)], ['a-louer', 'À louer', LISTE.filter(b => b.loc)]] as [string, string, Bien[]][]).filter(g => g[2].length);
-
-export default function Biens(habillage: Habillage) {
+export default function Biens({ liste: LISTE, ...habillage }: Habillage & { liste: Bien[] }) {
+  // Tous les biens sur une page, sans filtre. S'il y a des locations, elles forment un second groupe
+  const GROUPES = ([['a-vendre', 'À vendre', LISTE.filter(b => !b.loc)], ['a-louer', 'À louer', LISTE.filter(b => b.loc)]] as [string, string, Bien[]][]).filter(g => g[2].length);
   return (
     <Page page="/biens" habillage={habillage} titre="Appartements et maisons à vendre et à louer à Asnières, Cabinet Rimbault"
       description="Tous les biens de notre agence à Asnières-sur-Seine, à vendre et à louer : prix, honoraires, surface et diagnostic énergétique."

@@ -36,9 +36,20 @@ export function texteAgence(brut) {
   };
 }
 
+const typeDe = (b, c) => b.propertyType === 'APPARTEMENT' && c.rooms === 1 ? 'Studio' : TYPES[b.propertyType] || 'Bien';
+const enAdresse = s => cle(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** L'adresse de la page d'un bien, sans la barre. */
+export function adresseDe(b) {
+  const c = b.characteristics || {}, n = b.propertyType === 'LOCAL_COMMERCIAL' ? 0 : c.rooms || 0;
+  return enAdresse(`${typeDe(b, c)} ${nu(c.roomsLabel) || (n > 1 ? `${n} pièces` : '')} ${nu(b.reference).replace(/[^\da-z]/gi, '')}`);
+}
+const DEBUTS = ['Studio', 'Bien', ...Object.values(TYPES)].map(enAdresse);
+/** Faux si aucun bien ne peut avoir cette adresse : inutile alors d'interroger l'API. */
+export const adressePossible = id => /^[a-z0-9-]{3,120}$/.test(id) && DEBUTS.includes(id.split('-')[0]);
+
 export function traduire(b) {
   const f = b.finance || {}, c = b.characteristics || {}, a = b.amenities || {}, e = b.energy || {}, o = b.copro || {}, manques = [], manque = m => manques.push(m);
-  const loc = b.transactionType === 'LOCATION', local = b.propertyType === 'LOCAL_COMMERCIAL', type = b.propertyType === 'APPARTEMENT' && c.rooms === 1 ? 'Studio' : TYPES[b.propertyType] || 'Bien', n = local ? 0 : c.rooms || 0;
+  const loc = b.transactionType === 'LOCATION', local = b.propertyType === 'LOCAL_COMMERCIAL', type = typeDe(b, c), n = local ? 0 : c.rooms || 0;
   const images = (b.images || []).filter(i => /^https:\/\//.test(i.url)).sort((x, y) => !!y.isMain - !!x.isMain || x.order - y.order);
   const refus = !['VENTE', 'LOCATION'].includes(b.transactionType) ? 'type de transaction non prévu' : !f.price ? 'prix absent' : !c.surface ? 'surface absente' : !images.length ? 'aucune photo'
     : loc && (f.charges == null || f.depot == null) ? 'location sans charges ou sans dépôt de garantie' : loc && f.chargesType === 'FORFAIT' ? 'charges au forfait, pas encore prévu' : '';
@@ -84,9 +95,8 @@ export function traduire(b) {
   if (!c.yearBuilt) manque('année de construction');
   const pieces = (b.rooms_details || []).filter(r => r.surface).sort((x, y) => x.order - y.order); if (pieces.length < 2 && n > 1) manque('surface de chaque pièce');
 
-  const mots = nu(c.roomsLabel) || (n > 1 ? `${n} pièces` : ''), id = cle(`${type} ${mots} ${nu(b.reference).replace(/[^\da-z]/gi, '')}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const bien = Object.fromEntries(Object.entries({
-    id, ref: nu(b.reference), surnom: nu(b.siteName), x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
+    id: adresseDe(b), ref: nu(b.reference), surnom: nu(b.siteName), x: !!b.isExclusive, offre: { SOUS_COMPROMIS: 'Sous compromis', SOUS_OFFRE: 'Sous offre' }[b.status], loc, type, n, pieces: nu(c.roomsLabel),
     q, pres: nu(b.locationHint) || q || 'Asnières-sur-Seine', m: c.surface, p: loc && !f.chargesIncluses ? f.price + f.charges : f.price,
     ...(loc && { ch: f.charges, depot: f.depot, bail: f.tenantFees, lieux: f.inventoryFees }),
     net: acq && complet ? f.price - f.honoraires : 0, pct: acq && complet ? nombre(f.honorairesPct) : '', honoraires, court, t: nu(b.sitePresentation) || agence.t || court, lieu: nu(b.surroundings) || agence.lieu,
