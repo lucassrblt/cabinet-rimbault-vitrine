@@ -2,7 +2,7 @@ import { Page } from '../composants/Page';
 import { Pied } from '../composants/Pied';
 import { Photo } from '../composants/Photo';
 import { euros } from '../donnees/biens';
-import { filAriane } from '../donnees/site';
+import { AVIS_GOOGLE, filAriane } from '../donnees/site';
 import { type Habillage, habille } from '../habillage';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
@@ -100,7 +100,7 @@ export default function Agence(habillage: Habillage) {
             <figure><blockquote>«&nbsp;Accompagnement d'exception. Vous ne serez pas déçu. Nous avons pu faire cette transaction à distance car n'habitant pas la même ville. Présent, à l'écoute, trouve des solutions. Confiance +++. Merci pour tout&nbsp;»</blockquote><figcaption>Pierre B., juillet 2026</figcaption></figure>
             <figure><blockquote>«&nbsp;Merci Monsieur Rimbault, vous m'avez très bien conseillée et rassurée pour l'achat de mon appartement. Tout le processus d'achat, des visites à la signature chez le notaire s'est très bien passé, en toute confiance. Très belle année 2025.&nbsp;»</blockquote><figcaption>Delba C., pour un achat en 2024</figcaption></figure>
           </div>
-          <p className="google"><b>4,9/5</b>, d’après 35 avis.{' '}<a className="lien" href="https://www.google.com/search?q=cabinet+rimbault+asnieres+avis" target="_blank" rel="noopener">Lire tous les avis sur Google</a></p>
+          <p className="google"><b>4,9/5</b>, d’après 35 avis.{' '}<a className="lien" href={AVIS_GOOGLE} target="_blank" rel="noopener">Lire tous les avis sur Google</a></p>
         </section>
         <section className="fin" id="contact">
           <div className="fond" />
