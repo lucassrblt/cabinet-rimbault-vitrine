@@ -62,6 +62,7 @@ addEventListener('click', ev => {
 let parti = 0;
 const revient = () => { clearTimeout(parti); html.classList.remove('part', 'part-menu'); document.querySelectorAll('[data-part]').forEach(a => a.removeAttribute('data-part')); };
 const change = (a, ev) => a && !a.hasAttribute('download') && (!a.target || a.target === '_self') && /^https?:$/.test(a.protocol) && a.origin === location.origin && !(memePage(a) && a.search === location.search && a.hash)
+  && !(memePage(a) && a.getAttribute('href') === '/') // « Accueil » depuis l'accueil remonte en haut (base.js)
   && !(ev && (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey));
 document.addEventListener('click', ev => {
   const a = ev.target.closest?.('a[href]'); if (!change(a, ev)) return;
