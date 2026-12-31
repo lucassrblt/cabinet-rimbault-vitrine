@@ -51,12 +51,12 @@ test('balcon et terrasse : oui ou non ; annexes : cave et stationnement', () => 
 });
 
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'annonces-')), sortie = path.join(dossier, 'src/donnees/annonces.json');
-let etat = 'bon', fiches = 0, vues = 0, prix = 200000; const demandes = [];
+let etat = 'bon', fiches = 0, vues = 0, prix = 200000, modifie = ''; const demandes = [];
 const jpeg = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#a33' } }).withExif({ IFD3: { GPSLatitude: '48/1 0/1 0/1' } }).jpeg().toBuffer();
 const s = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), rend = (code, corps) => { r.statusCode = code; r.end(corps); }; demandes.push(u.pathname + u.search);
   if (etat === 'panne') return rend(500, '{}'); if (q.headers['x-api-key'] !== 'cle-d-essai') return rend(401, '{}');
-  const bien = { ...avec({ finance: { price: prix } }), updatedAt: String(vues) };
+  const bien = { ...avec({ finance: { price: prix } }), updatedAt: modifie || String(vues) };
   if (u.pathname.endsWith('/00.001')) { fiches++; vues++; return rend(200, JSON.stringify({ data: bien })); }
   rend(200, JSON.stringify({ data: etat === 'vide' || u.searchParams.has('status') ? [] : [bien] }));
 });
@@ -67,14 +67,17 @@ fs.writeFileSync(path.join(dossier, 'reseau.mjs'), `const vrai = fetch; globalTh
 const lance = (env = {}) => new Promise(ok => execFile('node', ['--import', path.join(dossier, 'reseau.mjs'), 'scripts/annonces.mjs'], { env: { ...process.env, ANNONCES_FICHIER: '', ANNONCES_DOSSIER: dossier, PUBLIC_API_URL: `http://127.0.0.1:${s.address().port}/api/public`, PUBLIC_API_KEY: 'cle-d-essai', ...env } }, (e, a, b) => ok({ code: e?.code || 0, dit: a + b })));
 
 test('lecture de l’API : peu de vues ajoutées, et jamais de site vidé', { timeout: 60000 }, async () => {
+  const jour = path.join(dossier, 'public/mise-a-jour.json'), debut = Date.now();
   let r = await lance(); assert.equal(r.code, 0, r.dit); assert.equal(fiches, 1);
+  const date = JSON.parse(fs.readFileSync(jour, 'utf8')), lu = Date.parse(date.donnees); assert.deepEqual(Object.keys(date), ['donnees']); assert(lu >= debut && lu <= Date.now());
   const { annonces: [b], tailles } = JSON.parse(fs.readFileSync(sortie, 'utf8')); assert.deepEqual(tailles[b.ph[0]].largeurs, [480, 800, 900]);
   const photo = path.join(dossier, 'public/photos', `${b.ph[0]}-900.webp`); assert.equal((await sharp(photo).metadata()).exif, undefined);
   r = await lance(); assert.equal(r.code, 0, r.dit); assert.equal(fiches, 1, 'une fiche inchangée n’est pas relue');
   prix = 190000; r = await lance(); assert.equal(fiches, 2); assert.equal(JSON.parse(fs.readFileSync(sortie, 'utf8')).annonces[0].p, 190000);
-  const avant = fs.readFileSync(sortie, 'utf8'); assert.doesNotMatch(avant, /cle-d-essai|https:/);
+  modifie = new Date(Date.now() + 60000).toISOString(); r = await lance(); r = await lance(); assert.equal(fiches, 4, 'modifiée pendant la fabrication : relue à la suivante'); modifie = ''; r = await lance(); assert.equal(r.code, 0, r.dit);
+  const avant = fs.readFileSync(sortie, 'utf8'), jourAvant = fs.readFileSync(jour, 'utf8'); assert.doesNotMatch(avant, /cle-d-essai|https:/);
   const garde = async (env, mot) => { const x = await lance(env); assert.equal(x.code, 1); assert.match(x.dit, mot); assert.doesNotMatch(x.dit, /cle-d-essai/); assert.equal(fs.readFileSync(sortie, 'utf8'), avant); assert(fs.existsSync(photo)); };
   await garde({ PUBLIC_API_KEY: 'fausse' }, /401/); await garde({ PUBLIC_API_KEY: '' }, /absente/);
-  etat = 'panne'; await garde({}, /500/); etat = 'vide'; await garde({}, /Aucun bien/);
+  etat = 'panne'; await garde({}, /500/); etat = 'vide'; await garde({}, /Aucun bien/); assert.equal(fs.readFileSync(jour, 'utf8'), jourAvant, 'un échec ne change pas la date');
   assert(!demandes.some(u => u.includes('cle')));
 });

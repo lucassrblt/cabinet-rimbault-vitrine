@@ -12,6 +12,7 @@ import { traduire, vente } from './traduire.mjs';
 const RACINE = process.env.ANNONCES_DOSSIER || process.cwd(), va = (...p) => path.join(RACINE, ...p);
 const SORTIE = va('src/donnees/annonces.json'), PHOTOS = va('public/photos/biens'), CACHE = va('.next/cache/annonces'); // .next/cache est gardé d'une fabrication à l'autre par l'hébergeur
 const EN_LIGNE = ['DISPONIBLE', 'SOUS_OFFRE', 'SOUS_COMPROMIS'], UN_JOUR = 864e5;
+const DEBUT = new Date().toISOString(); // avant toute lecture : une modification plus récente n'est peut-être pas dans le site
 const empreinte = t => createHash('sha256').update(t).digest('hex').slice(0, 10), ouvre = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
 async function essaie(url, options) { // une coupure passagère n'arrête pas la fabrication
@@ -36,10 +37,10 @@ async function lireApi() {
     const g = gardees[b.reference]; if (g && g.liste === lue(b) && Date.now() - g.le < UN_JOUR) { fiches[b.reference] = g; continue; }
     fiches[b.reference] = { bien: await appel(`/${encodeURIComponent(b.reference)}`), le: Date.now(), liste: '' }; relues++;
   }
-  // La vue ajoutée change la date du bien : on note la liste d'après, sauf si le bien lui-même a changé entre-temps
-  if (relues) { const apres = await appel('?limit=100'); for (const b of avant) { const x = apres.find(y => y.reference === b.reference); if (x && !fiches[b.reference].liste && sansDate(x) === sansDate(b)) fiches[b.reference].liste = lue(x); } }
+  // La vue ajoutée change la date du bien : on note la liste d'après, sauf si le bien lui-même a changé entre-temps (date de plus de 3 s après la lecture, car la liste ne montre pas tout)
+  if (relues) { const apres = await appel('?limit=100'); for (const b of avant) { const x = apres.find(y => y.reference === b.reference); if (x && !fiches[b.reference].liste && sansDate(x) === sansDate(b) && !(Date.parse(x.updatedAt) > fiches[b.reference].le + 3000)) fiches[b.reference].liste = lue(x); } }
   fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(path.join(CACHE, 'fiches.json'), JSON.stringify(fiches));
-  return { source: `API, ${relues} fiches lues`, biens: Object.values(fiches).map(x => x.bien), vendus: await appel('?status=VENDU&limit=20') };
+  return { source: `API, ${relues} fiches lues`, biens: Object.values(fiches).map(x => x.bien), vendus: await appel('?status=VENDU&limit=100') };
 }
 function lireFichier(f) {
   const biens = JSON.parse(fs.readFileSync(f, 'utf8')).map(x => x.bien).filter(b => b.isPublished);
@@ -75,4 +76,5 @@ if (new Set(bons.map(b => b.id)).size !== bons.length) throw Error('Deux biens o
 const ventes = vendus.filter(b => b.soldAt).sort((a, b) => b.soldAt.localeCompare(a.soldAt)).map(vente).filter(Boolean).slice(0, 3);
 fs.rmSync(PHOTOS, { recursive: true, force: true }); fs.renameSync(NEUVES, PHOTOS);
 fs.mkdirSync(path.dirname(SORTIE), { recursive: true }); fs.writeFileSync(SORTIE, JSON.stringify({ annonces: bons, ventes, tailles }, null, 1) + '\n');
+fs.writeFileSync(va('public/mise-a-jour.json'), JSON.stringify({ donnees: DEBUT }) + '\n'); // lu par l'admin de l'agence, qui dit si le site est à jour
 console.log(`${bons.length} biens sur ${tous.length}, ${ventes.length} ventes. Source : ${source}`);

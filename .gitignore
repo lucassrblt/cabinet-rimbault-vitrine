@@ -58,3 +58,4 @@ next-env.d.ts
 # Annonces et photos des biens : écrites par scripts/annonces.mjs, jamais dans le dépôt (public)
 /src/donnees/annonces.json
 /public/photos/biens*/
+/public/mise-a-jour.json
