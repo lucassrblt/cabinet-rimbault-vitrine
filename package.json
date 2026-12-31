@@ -6,9 +6,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && npm test",
+    "annonces": "node scripts/annonces.mjs",
+    "build": "npm run annonces && next build && npm test",
     "start": "next start",
-    "test": "node --test tests/site.test.mjs",
+    "test": "node --test tests/annonces.test.mjs tests/site.test.mjs",
     "photos": "node scripts/photos.mjs"
   },
   "dependencies": {

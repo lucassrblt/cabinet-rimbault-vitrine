@@ -4,8 +4,9 @@ Next.js léger : les pages sont des composants React rendus à la fabrication, s
 
 ```bash
 npm install
+npm run annonces                   # lit les biens de l'agence ; à faire avant le premier dev
 MAINTENANCE_MODE=off npm run dev   # sans ce réglage, le mur est fermé
-npm run build                      # fabrique, puis teste ; un test en échec bloque la mise en ligne
+npm run build                      # lit les biens, fabrique, puis teste ; un échec bloque la mise en ligne
 ```
 
 ## Le mur « Site en cours de développement »
@@ -17,13 +18,25 @@ npm run build                      # fabrique, puis teste ; un test en échec bl
 
 Mur fermé, rien n'est indexé par Google.
 
+## Les biens
+
+`scripts/annonces.mjs` lit l'API de l'agence à chaque fabrication, réduit les photos et écrit `src/donnees/annonces.json` et `public/photos/biens/`. Ces deux chemins ne vont **jamais** dans le dépôt, qui est public.
+
+- `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur, pour la fabrication. La clé n'entre dans aucune page.
+- `ANNONCES_FICHIER=<export.json>` : lit un export de la base à la place, pour travailler sans l'API.
+- API en panne, clé refusée ou aucune annonce : la fabrication échoue et le site en ligne reste tel quel.
+- Un bien modifié dans l'admin apparaît à la fabrication suivante.
+- Ouvrir une fiche de l'API ajoute une vue à son compteur : une fiche inchangée depuis moins d'un jour n'est pas relue.
+- Un champ vide est calculé ou masqué. La fabrication écrit ce qui manque, bien par bien.
+- « Vendus par notre agence » s'affiche à partir de trois ventes réelles.
+
 ## Où changer quoi
 
-- Annonces : `src/donnees/annonces.ts`. Les 7 annonces actuelles sont inventées (`exemple: true`) : jamais indexées, absentes du plan du site.
-- Photos : mettre l'original dans un dossier, puis voir `scripts/photos.mjs`. Une photo remplacée doit changer de nom (cache d'un an).
+- Annonces : dans l'admin de l'agence, jamais ici (voir « Les biens »). Leur traduction en textes du site : `scripts/traduire.mjs`.
+- Photos du site : mettre l'original dans un dossier, puis voir `scripts/photos.mjs`. Une photo remplacée doit changer de nom (cache d'un an).
 - Pages : `src/pages`. Styles : `src/styles`.
 
 ## Avant l'ouverture
 
 - Les formulaires n'envoient rien : ils affichent un message.
-- Remplacer les annonces d'exemple, les lignes « Vendus par notre agence » et les textes « à compléter ».
+- Remplacer les textes « à compléter », et les photos provisoires `bien1` et `bien12` (accueil, estimation).

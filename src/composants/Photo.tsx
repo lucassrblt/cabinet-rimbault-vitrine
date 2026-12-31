@@ -1,4 +1,7 @@
-import tailles from '../donnees/photos.json';
+import biens from '../donnees/annonces.json';
+import site from '../donnees/photos.json';
+
+const tailles = { ...site, ...biens.tailles };
 
 export const taille = (nom: string) => (tailles as Record<string, { largeurs: number[]; l: number; h: number }>)[nom];
 export const adresse = (nom: string, max = 1800) => `/photos/${nom}-${taille(nom).largeurs.filter(l => l <= max).at(-1)}.webp`;
