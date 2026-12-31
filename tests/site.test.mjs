@@ -62,7 +62,7 @@ test('mur ouvert : les vrais biens partout, indexés', async () => {
   const va = await lance(4805, { MAINTENANCE_MODE: 'off' }), r = await va('/');
   assert.equal(r.headers.get('x-robots-tag'), null); assert.match(await r.text(), /rel="canonical" href="https:\/\/cabinet-rimbault\.fr\/"/);
   const accueil = await (await va('/')).text(), liste = await (await va('/biens')).text(), fiche = await (await va(FICHES[0])).text();
-  assert(accueil.includes(`Voir nos ${BIENS.length} biens`)); assert.equal(accueil.includes('Vendus par notre agence'), VENTES.length >= 3);
+  assert(accueil.includes(`Voir nos ${BIENS.length} biens`)); assert.equal(accueil.includes('Nos dernières ventes'), VENTES.length >= 3);
   for (const [i, u] of FICHES.entries()) { assert(liste.includes(`href="${u}"`), u); if (i < 5) assert(accueil.includes(`href="${u}"`), u); }
   assert.doesNotMatch(fiche, /name="robots"/); assert.match(fiche, /"@type":"RealEstateListing"/); assert(fiche.includes(`"price":${BIENS[0].p},`));
   const plan = await (await va('/sitemap.xml')).text(); assert.match(plan, /fr\/biens</); assert.doesNotMatch(plan, /exemple/); for (const u of FICHES) assert(plan.includes(`fr${u}<`), u);

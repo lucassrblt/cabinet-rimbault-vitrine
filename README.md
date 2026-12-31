@@ -28,7 +28,7 @@ Mur fermé, rien n'est indexé par Google.
 - Un bien modifié dans l'admin apparaît à la fabrication suivante.
 - Ouvrir une fiche de l'API ajoute une vue à son compteur : une fiche inchangée depuis moins d'un jour n'est pas relue.
 - Un champ vide est calculé ou masqué. La fabrication écrit ce qui manque, bien par bien.
-- « Vendus par notre agence » s'affiche à partir de trois ventes réelles.
+- « Nos dernières ventes » s'affiche à partir de trois ventes réelles.
 
 ## Les formulaires
 

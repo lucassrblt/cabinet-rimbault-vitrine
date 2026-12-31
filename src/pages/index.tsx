@@ -64,7 +64,7 @@ export default function Accueil(habillage: Habillage) {
         </section>
         <section className="tous fin-avis"><a className="btn trait" href={AVIS_GOOGLE} target="_blank" rel="noopener">Lire tous les avis sur Google</a></section>
         {VENTES.length > 0 && <section className="vendus" id="vendus" data-fil="bord">
-          <h2>Vendus par notre agence</h2>
+          <h2>Nos dernières ventes</h2>
           <ul>{VENTES.map(([q, t, m], i) => <li key={i}><b>{q}</b><span>{t}</span><span>{m}</span></li>)}</ul>
         </section>}
         <section className="louer" id="louer">

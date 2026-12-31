@@ -97,7 +97,7 @@ export function traduire(b) {
   return { bien, manques, refus, photos: images.map(i => ({ url: i.url, vue: nu(i.caption) || VUES[i.category] || '' })), ordre: b.homeOrder || 99, date: b.publishedAt || b.createdAt || '' };
 }
 
-/** Une vente pour « Vendus par notre agence » : quartier, bien, mois. */
+/** Une vente pour « Nos dernières ventes » : quartier, bien, mois. */
 export function vente(b) {
   if (!b.soldAt || !b.characteristics?.surface) return null;
   const { bien } = traduire(b);
