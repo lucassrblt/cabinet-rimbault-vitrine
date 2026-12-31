@@ -10,6 +10,7 @@ const avance = el => { const r = el.getBoundingClientRect(); return borne(-r.top
 // Passage d'un bloc dans l'écran : 0 quand il entre par le bas, 1 quand il sort par le haut
 const passage = el => { const r = el.getBoundingClientRect(); return borne((innerHeight - r.top) / (innerHeight + r.height)); };
 let lenis = null;
+const elan = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
 if (!calme && window.Lenis) {
   lenis = new Lenis({lerp: .09});
   // Un lien vers la même page : départ et arrivée en douceur, un peu plus longs si la section est loin
@@ -18,10 +19,18 @@ if (!calme && window.Lenis) {
     if (!but || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
     ev.preventDefault(); const d = Math.abs(but.getBoundingClientRect().top);
     history.pushState({sauts: (history.state?.sauts || 0) + 1}, '', a.hash); // étapes ajoutées à l'historique, comptées pour « Tous nos biens »
-    lenis.scrollTo(but, {offset: parseFloat(getComputedStyle(but).paddingTop) < 60 ? -90 : 0, duration: borne(.9 + d / 3600, .9, 2.4), easing: t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2,
+    lenis.scrollTo(but, {offset: parseFloat(getComputedStyle(but).paddingTop) < 60 ? -90 : 0, duration: borne(.9 + d / 3600, .9, 2.4), easing: elan,
       onComplete: () => { but.setAttribute('tabindex', '-1'); but.focus({preventScroll: true}); }});
   });
 }
+// « Accueil » depuis l'accueil : retour en haut, sans recharger la page
+document.addEventListener('click', ev => {
+  if (location.pathname !== '/' || !ev.target.closest('a[href="/"]') || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+  ev.preventDefault(); if (location.hash) history.pushState({sauts: (history.state?.sauts || 0) + 1}, '', location.pathname + location.search);
+  const haut = $('#contenu'), fini = () => { haut.setAttribute('tabindex', '-1'); haut.focus({preventScroll: true}); };
+  if (lenis) lenis.scrollTo(0, {duration: borne(.9 + scrollY / 3600, .9, 2.4), easing: elan, onComplete: fini});
+  else { scrollTo({top: 0, behavior: calme ? 'instant' : 'smooth'}); fini(); }
+});
 function suivre(fn) {
   let y = -1, l = 0, h = 0;
   const pas = t => {

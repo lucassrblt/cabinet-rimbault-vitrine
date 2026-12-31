@@ -68,6 +68,15 @@ test('mur ouvert : les vrais biens partout, indexés', async () => {
   const plan = await (await va('/sitemap.xml')).text(); assert.match(plan, /fr\/biens</); assert.doesNotMatch(plan, /exemple/); for (const u of FICHES) assert(plan.includes(`fr${u}<`), u);
   assert.match(await (await va('/robots.txt')).text(), /Allow: \/\n\nSitemap/);
 });
+test('« Accueil » : premier lien du menu sur chaque page, marqué sur l’accueil seulement', async () => {
+  const va = await lance(4809, { MAINTENANCE_MODE: 'off' });
+  for (const u of [...pages, '/inconnue']) {
+    const t = await (await va(u)).text(), menu = t.match(/<nav class="menu"[^>]*>(.*?)<\/nav>/s)[1];
+    assert(menu.startsWith(u === '/' ? '<a href="/" aria-current="page">Accueil</a>' : '<a href="/">Accueil</a>'), `${u} : ${menu.slice(0, 80)}`);
+    assert.equal(menu.split('aria-current').length - 1, ['/', '/biens', '/estimer', '/agence'].includes(u) ? 1 : 0, u);
+    assert(t.includes('<b>Le site</b><a href="/">Accueil</a>'), `${u} : absent du pied de page`);
+  }
+});
 test('formulaires : la demande arrive à l’API, la clé reste au serveur', async () => {
   const recues = []; let code = 201;
   const api = http.createServer((q, r) => { let t = ''; q.on('data', d => { t += d; }).on('end', () => { recues.push({ u: q.url, clef: q.headers['x-api-key'], ...JSON.parse(t) }); r.statusCode = code; r.end('{"success":true}'); }); });
