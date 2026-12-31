@@ -1,4 +1,4 @@
-const LIENS = [['/biens', 'Nos biens'], ['/estimer', 'Faire estimer'], ['/agence', 'Notre agence']];
+const LIENS = [['/', 'Accueil'], ['/biens', 'Nos biens'], ['/estimer', 'Faire estimer'], ['/agence', 'Notre agence']];
 
 export const Entete = ({ page }: { page: string }) => (
   <>
