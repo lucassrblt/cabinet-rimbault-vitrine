@@ -16,7 +16,8 @@ after(() => serveurs.forEach(p => p.kill()));
 const { annonces: BIENS, ventes: VENTES } = JSON.parse(readFileSync('src/donnees/annonces.json', 'utf8')), FICHES = BIENS.map(b => `/${b.id}`), PHOTO = `/photos/${BIENS[0].ph[0]}-480.webp`;
 const JETON = 'jeton-d-essai', pages = ['/', '/biens', '/agence', '/estimer', '/mentions-legales', '/confidentialite', ...FICHES];
 const EXEMPLES = ['maison-becon', '3-pieces-mairie', '2-pieces-quais', '3-pieces-flachat', 'studio-quatre-routes', 'location-2-pieces', 'location-studio-meuble'].map(e => `/exemple-${e}`); // les annonces inventées d'avant
-const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '/api/demande', '//biens', '/%62iens', '/BIENS'];
+const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/maintenance/icone.svg', '/icon.svg/', '/icon.svg/x', '/icon.png', '/favicon.ico/x', '/apple-touch-icon-precomposed.png', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '/api/demande', '//biens', '/%62iens', '/BIENS'];
+const ICONES = { '/favicon.ico': 'image/x-icon', '/icon.svg': 'image/svg+xml', '/apple-touch-icon.png': 'image/png' }; // les seuls fichiers hors de /maintenance que le mur laisse passer
 const muree = t => t.includes('<h1>Site en cours de développement</h1>') && !t.includes(BIENS[0].id);
 
 describe('site', { concurrency: true, timeout: 90000 }, () => {
@@ -30,6 +31,11 @@ test('mur fermé pour tout le monde, même sans réglage', async () => {
   for (const u of ['/', '/biens', '/inconnue']) { const r = await cas[1](u); assert.equal(r.status, 200); assert.match(r.headers.get('x-robots-tag'), /noindex/); }
   assert.match(await (await cas[1]('/robots.txt')).text(), /Disallow: \/\n/);
   for (const f of readdirSync('public/maintenance')) assert.equal((await cas[1](`/maintenance/${f}`)).status, 200, f);
+  const mur = await (await cas[0]('/')).text();
+  for (const [u, genre] of Object.entries(ICONES)) {
+    assert(mur.includes(`href="${u}?v=`), `${u} : absente de la page du mur`);
+    for (const va of cas) for (const v of ['', '?v=2']) { const r = await va(u + v); assert.equal(r.status, 200, u); assert.equal(r.headers.get('content-type'), genre, u); assert.match(r.headers.get('x-robots-tag'), /noindex/); assert(Buffer.from(await r.arrayBuffer()).equals(readFileSync(`public${u}`)), u); }
+  }
 });
 
 test('avec le jeton : cookie, adresse nettoyée, site complet et jamais indexé', async () => {
@@ -47,6 +53,7 @@ test('avec le jeton : cookie, adresse nettoyée, site complet et jamais indexé'
     assert.doesNotMatch(t, /supabase\.co|latitude|longitude|"geo"|cadastr/i, `${u} : donnée interne`);
     for (const [, l, jeu] of t.matchAll(/(?:href|src)="(\/[^"#]*)|srcSet="([^"]+)"/gi)) for (const v of l ? [l] : (jeu || '').split(', ').map(x => x.split(' ')[0])) if (v) file.push(v.replace(/&amp;/g, '&'));
   }
+  for (const u of ['/', '/inconnue']) { const t = await (await va(u, { headers })).text(); for (const i of Object.keys(ICONES)) assert(t.includes(`href="${i}?v=`), `${u} : ${i} absente`); }
   for (const u of ['/inconnue', ...EXEMPLES]) assert.equal((await va(u, { headers })).status, 404, u);
   for (const u of FICHES) assert(vus.has(u), u);
 });
