@@ -86,7 +86,7 @@ export default function Accueil(habillage: Habillage) {
               <h2>Vous vendez&nbsp;?</h2>
               <ol>
                 <li>Nous visitons votre bien.</li>
-                <li>Nous vous remettons un avis de valeur gratuit, sous (délai à compléter).</li>
+                <li>Nous vous remettons un avis de valeur gratuit, sous 48&nbsp;h après la visite.</li>
                 <li>Nous vous accompagnons jusqu’à la signature chez le notaire.</li>
               </ol>
               <div className="actions"><a className="btn creme" href="/estimer">Faire estimer votre bien</a></div>

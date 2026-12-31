@@ -8,7 +8,7 @@ import { type Habillage, habille } from '../habillage';
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
 export const getStaticProps = () => ({ props: habille('agence trait-fin', ['agence'], 'agence') });
 
-// Barème du 16 janvier 2026 : prix maximal de la tranche, forfait en euros ou taux en %. Le calcul de public/js/agence.js utilise le même
+// Barème du 16 janvier 2026 : prix maximal de la tranche, forfait en euros ou taux en %
 const TRANCHES: [number, number, boolean?][] = [[53000, 4000], [100000, 5000], [250000, 5, true], [700000, 4.5, true], [Infinity, 3.5, true]];
 
 export default function Agence(habillage: Habillage) {
@@ -19,11 +19,11 @@ export default function Agence(habillage: Habillage) {
       <main>
         <svg className="fil" aria-hidden="true"><path className="p" /><g id="details" /></svg>
         <section className="tete-agence" id="contenu">
-          <h1>Notre agence,{' '}<br />au 117 boulevard Voltaire</h1>
+          <h1>Notre agence à&nbsp;Asnières,{' '}<br />au&nbsp;117&nbsp;boulevard Voltaire</h1>
           <div className="facade" id="photo"><Photo nom="devanture-ia-noir-et-blanc-large" petit="devanture-ia-noir-et-blanc" alt="La devanture de notre agence, au 117 boulevard Voltaire" place="pleine" vite /></div>
           <div className="texte">
-            <p>Depuis 2009, nous vendons et louons à Asnières, dans ses environs et à Paris. Poussez la porte, nous vous recevons.</p>
-            <div className="actions"><a className="btn" href="#contact">Passer nous voir</a><a className="btn trait" href="tel:+33173645610">01 73 64 56 10</a></div>
+            <p>Depuis 2009, nous vendons et louons à Asnières, dans ses environs et à Paris.</p>
+            <div className="actions"><a className="btn" href="#ecrire">Nous écrire</a><a className="btn trait" href="tel:+33173645610">01 73 64 56 10</a></div>
           </div>
           <dl>
             <div><dt>Le lundi</dt><dd>Sur rendez-vous</dd></div>
@@ -47,11 +47,15 @@ export default function Agence(habillage: Habillage) {
             </li>
             <li>
               <h3>Nous visitons votre bien</h3>
-              <p>L’étage, la lumière, l’état de l’immeuble&nbsp;: tout ce qu’un calcul en ligne ne voit pas.</p>
+              <p>L’étage, la luminosité, l’emplacement, l’état de l’immeuble&nbsp;: tout ce qu’un calcul en ligne ne voit pas.</p>
             </li>
             <li>
               <h3>Vous recevez notre avis de valeur</h3>
-              <p>Il est gratuit. Délai&nbsp;: à compléter.</p>
+              <p>Il est gratuit. Délai&nbsp;: 48&nbsp;h après la visite.</p>
+            </li>
+            <li>
+              <h3>Nous convenons du prix ensemble</h3>
+              <p>Une fois d’accord, nous signons le mandat de vente.</p>
             </li>
             <li>
               <h3>Nous publions l’annonce</h3>
@@ -59,11 +63,11 @@ export default function Agence(habillage: Habillage) {
             </li>
             <li>
               <h3>Nous organisons les visites</h3>
-              <p>Nous accueillons chaque visiteur et nous vous transmettons les offres.</p>
+              <p>Nous accueillons chaque visiteur, nous vous faisons un compte rendu de chaque visite et nous vous transmettons les éventuelles offres.</p>
             </li>
             <li>
               <h3>Vous signez chez le notaire</h3>
-              <p>Nous suivons votre dossier jusqu’à ce jour-là.</p>
+              <p>Nous sommes à vos côtés et nous suivons la vente jusqu’au bout.</p>
             </li>
           </ol>
           <div className="actions"><a className="btn" href="/estimer">Faire estimer votre bien</a></div>
@@ -71,13 +75,6 @@ export default function Agence(habillage: Habillage) {
         <section className="honoraires" id="honoraires">
           <h2>Nos honoraires</h2>
           <p className="intro">Barème en vigueur depuis le 16 janvier 2026, toutes taxes comprises. Chaque annonce précise qui paie.</p>
-          <div className="calcul">
-            <div><label htmlFor="prix">Si votre bien se vend</label><output className="prix" htmlFor="prix" id="dit" /><input type="range" id="prix" min="50000" max="900000" step="5000" defaultValue="300000" /></div>
-            <div>
-              <p id="part" role="status" />
-              <div className="actions"><a className="btn" href="/estimer">Faire estimer votre bien</a></div>
-            </div>
-          </div>
           <div className="bareme">
             <div>
               <h3>Pour une vente</h3>
@@ -114,7 +111,7 @@ export default function Agence(habillage: Habillage) {
               <p>Le lundi, sur rendez-vous<br />Du mardi au vendredi, de 9 h à 19 h<br />Le samedi, de 9 h à 18 h</p>
               <p><a className="lien" href="https://www.google.com/maps/dir/?api=1&amp;destination=117+boulevard+Voltaire+92600+Asnieres-sur-Seine" target="_blank" rel="noopener">Voir l’itinéraire</a><br /><a className="lien" href="tel:+33173645610">01 73 64 56 10</a></p>
             </div>
-            <form noValidate>
+            <form id="ecrire" noValidate>
               <h3 className="grand">Ou écrivez-nous</h3>
               <label className="ch">Votre nom<input name="nom" autoComplete="name" required /></label>
               <label className="ch">Votre téléphone ou votre e-mail<input name="joindre" required /></label>

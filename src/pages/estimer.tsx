@@ -51,13 +51,13 @@ export default function Estimer(habillage: Habillage) {
             <p>L’étage, la lumière, l’état de l’immeuble&nbsp;: un calcul en ligne ne les voit pas.</p>
             <dl>
               <div><dt>Avant la visite</dt><dd>Nous vous rappelons pour fixer un rendez-vous. Si vous les avez, préparez la taxe foncière, les charges de copropriété et le diagnostic énergétique.</dd></div>
-              <div><dt>Après la visite</dt><dd>Vous recevez notre avis de valeur. Délai&nbsp;: à compléter.</dd></div>
+              <div><dt>Après la visite</dt><dd>Vous recevez notre avis de valeur. Délai&nbsp;: 48&nbsp;h après la visite.</dd></div>
             </dl>
           </div>
         </section>
         <section className="temoin">
           <figure><blockquote>«&nbsp;Monsieur Rimbault, nous a accompagné dans le cadre de la vente de notre appartement à Colombes. Excellent professionnel, à l'écoute de ses clients, patient, efficace, discret et très respectueux de sa clientèle. Nous le recommandons vivement&nbsp;!&nbsp;»</blockquote><figcaption><b>Pour une vente</b><br />Guillaume C., août 2024</figcaption></figure>
-          <p><a className="lien" href="/agence#etapes">Vendre avec nous, étape par étape</a><a className="lien" href="/agence#honoraires">Calculer nos honoraires</a></p>
+          <p><a className="lien" href="/agence#etapes">Vendre avec nous, étape par étape</a><a className="lien" href="/agence#honoraires">Voir nos honoraires</a></p>
         </section>
         <section className="bas"><Pied /></section>
       </main>
