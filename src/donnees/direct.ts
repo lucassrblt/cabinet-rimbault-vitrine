@@ -1,4 +1,4 @@
-import { apiReglee, assemble, empreinte, essaie, lireApi, nomPhoto } from '../../scripts/lire.mjs';
+import { absente, apiReglee, assemble, empreinte, essaie, lireApi, nomPhoto } from '../../scripts/lire.mjs';
 import fige from './annonces.json'; // écrit par scripts/annonces.mjs à la fabrication
 import { type Annonce, type Bien, completer } from './biens';
 
@@ -16,13 +16,15 @@ const global = globalThis as { annoncesDirect?: Memoire }, memoire: Memoire = (g
 const prepare = (a: { annonces: unknown; ventes: unknown }, sources = new Map<string, string>()): Donnees => ({ liste: (a.annonces as Annonce[]).map(completer), ventes: (a.ventes as string[][]).length < 3 ? [] : a.ventes as string[][], sources }); // les ventes réelles, montrées à partir de trois
 const connues = new Map((fige.annonces as unknown as Annonce[]).flatMap(b => b.ph).map(nom => { const [, e, l, h] = nom.match(/-(\w{10})-(\d+)x(\d+)$/) || []; return [e, { l: +l, h: +h }]; }));
 
-// Le début du fichier suffit pour connaître la taille d'une photo ajoutée depuis la fabrication
-async function mesure(url: string): Promise<Taille | null> {
+// La taille d'une photo ajoutée depuis la fabrication : notée par l'admin à l'envoi, sinon lue au début du fichier
+type Image = { url: string; largeur: number; hauteur: number };
+async function mesure({ url, largeur, hauteur }: Image): Promise<Taille | null> {
   const e = empreinte(url), deja = connues.get(e) || memoire.tailles.get(e); if (deja) return deja;
+  if (largeur && hauteur) { const l = Math.min(largeur, 1800); return { l, h: Math.round(l * hauteur / largeur) }; }
   const { taille } = await import('../../scripts/reduire.mjs'); // seulement pour une photo nouvelle : le reste du site n'en dépend pas
   for (const debut of [true, false]) {
     const r = await essaie(url, debut ? { headers: { Range: 'bytes=0-262143' } } : {}, 8000);
-    if (r.status >= 400 && r.status < 500) return null; if (!r.ok) throw Error(`Photo illisible (${r.status})`);
+    if (absente(r)) return null; if (!r.ok) throw Error(`Photo illisible (${r.status})`);
     try { const t = await taille(Buffer.from(await r.arrayBuffer())); memoire.tailles.set(e, t); return t; } catch { if (r.status === 200) break; }
   }
   console.error('Photo ignorée : fichier illisible'); return null;
@@ -30,7 +32,7 @@ async function mesure(url: string): Promise<Taille | null> {
 
 async function lireMaintenant(): Promise<Donnees> {
   const sources = new Map<string, string>();
-  const pretes = await assemble(await lireApi(8000), async (id: string, { url }: { url: string }) => { const t = await mesure(url); if (!t) return null; const nom = nomPhoto(id, url, t); sources.set(nom, url); return nom; });
+  const pretes = await assemble(await lireApi(8000), async (id: string, image: Image) => { const t = await mesure(image); if (!t) return null; const nom = nomPhoto(id, image.url, t); sources.set(nom, image.url); return nom; });
   return (memoire.derniere = prepare(JSON.parse(JSON.stringify(pretes)), sources)); // la même forme que le fichier de la fabrication
 }
 
@@ -45,10 +47,18 @@ export function lire(): Promise<Donnees> {
   if (sansApi()) return Promise.resolve(prepare(fige));
   if (memoire.lecture && Date.now() - memoire.lecture.le < 10000) return memoire.lecture.promesse;
   const lecture = memoire.lecture = { le: Date.now(), promesse: lireMaintenant() };
-  lecture.promesse.catch(e => { console.error(`Annonces non relues, le site garde les dernières connues : ${e.message}`); if (memoire.lecture === lecture) memoire.lecture = undefined; });
+  lecture.promesse.catch(e => console.error(`Annonces non relues, le site garde les dernières connues : ${e.message}`)); // un échec est retenu dix secondes aussi : l'API en panne n'est pas harcelée
   return lecture.promesse;
 }
 /** Force la prochaine lecture à interroger l'API. */
 export const relire = () => { memoire.lecture = undefined; return lire(); };
-/** Pour ce que Next ne garde pas lui-même (plan du site, photos). */
+/** Pour le plan du site, que Next ne garde pas lui-même. */
 export const lireOuDerniere = () => lire().catch(() => memoire.derniere || prepare(fige));
+/** L'adresse de l'original d'une photo en ligne ; null si aucune annonce ne la montre, undefined si l'API en panne empêche de le savoir. */
+export async function origine(nom: string): Promise<string | null | undefined> {
+  try {
+    const url = (await lire()).sources.get(nom); if (url) return url;
+    // Un autre serveur a pu refaire la page à l'instant : on relit, mais pas plus d'une fois toutes les deux secondes
+    return (memoire.lecture && Date.now() - memoire.lecture.le > 2000 ? await relire() : await lire()).sources.get(nom) ?? null;
+  } catch { return memoire.derniere?.sources.get(nom); }
+}

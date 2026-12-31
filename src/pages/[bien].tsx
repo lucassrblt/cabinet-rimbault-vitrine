@@ -13,7 +13,7 @@ export const config: object = { unstable_runtimeJS: false }; // page sans React 
 // Un bien ajouté depuis la fabrication a sa page à la première visite ; un bien retiré répond 404
 export const getStaticPaths = async () => ({ paths: (await lire()).liste.map(b => ({ params: { bien: b.id } })), fallback: 'blocking' });
 export async function getStaticProps({ params: { bien } }: { params: { bien: string } }) {
-  if (!adressePossible(bien)) return { notFound: true };
+  if (!adressePossible(bien)) return { notFound: true, revalidate: 3600 }; // cette page 404 montre deux biens : elle ne doit pas vieillir
   const { liste } = await lire();
   return liste.some(b => b.id === bien) ? { props: { ...habille('fiche trait-fin', ['bien'], 'bien'), bien, liste }, revalidate: FRAICHEUR } : { notFound: true, revalidate: FRAICHEUR };
 }

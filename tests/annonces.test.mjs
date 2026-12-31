@@ -61,7 +61,7 @@ const jpeg = await sharp({ create: { width: 900, height: 600, channels: 3, backg
 const s = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), rend = (code, corps) => { r.statusCode = code; r.end(corps); }; demandes.push(u.pathname + u.search);
   if (etat === 'panne') return rend(500, '{}'); if (q.headers['x-api-key'] !== 'cle-d-essai') return rend(401, '{}');
-  const biens = etat === 'vide' || u.searchParams.has('status') ? [] : Array.from({ length: nombre }, (_, i) => avec({ reference: `00.${String(i + 1).padStart(3, '0')}`, finance: { price: prix } })), debut = +u.searchParams.get('offset');
+  const biens = etat === 'vide' ? [] : Array.from({ length: nombre }, (_, i) => avec({ reference: `00.${String(i + 1).padStart(3, '0')}`, finance: { price: prix } })), debut = +u.searchParams.get('offset');
   rend(200, JSON.stringify({ ...(etat !== 'ancienne' && { full: true }), total: biens.length, data: biens.slice(debut, debut + 100) }));
 });
 await new Promise(ok => s.listen(0, '127.0.0.1', ok));

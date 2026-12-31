@@ -27,6 +27,7 @@ Le site lit l'API de l'agence **en direct** : une modification de l'admin appara
 - `src/donnees/direct.ts` lit, `scripts/lire.mjs` et `scripts/traduire.mjs` portent les règles. L'admin les recopie dans `src/lib/site-rules.ts` : changer les deux ensemble.
 - API en panne, lente ou vide : les pages déjà faites restent en ligne.
 - Lire l'API ainsi (`?full=true`) n'ajoute pas de vue au compteur des biens.
+- Retirer une photo ou un bien l'enlève aussitôt des pages. L'adresse directe d'une photo, elle, peut répondre encore : sept jours si elle a été ajoutée depuis la dernière fabrication, sinon jusqu'à la suivante. Pour un retrait complet et immédiat, relancer une mise en ligne chez l'hébergeur.
 - Photos : réduites et sans position GPS, à la fabrication, ou par `src/pages/api/photo.ts` pour celles ajoutées depuis. L'original et son adresse ne sortent jamais.
 
 La fabrication lit aussi l'API (`scripts/annonces.mjs`) pour les pages du premier affichage. Elle écrit `src/donnees/annonces.json` et `public/photos/biens/`, qui ne vont **jamais** dans le dépôt, qui est public.

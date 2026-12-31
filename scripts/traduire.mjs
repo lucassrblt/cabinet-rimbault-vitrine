@@ -104,7 +104,7 @@ export function traduire(b) {
     s: pieces.length > 1 ? pieces.map(r => [r.name, r.surface]) : [], l, c: cp,
     e: [classe(e.energyClass), e.energyValue ?? null, classe(e.gesClass), e.gesValue ?? null, e.annualEnergyCostMin ?? null, e.annualEnergyCostMax ?? null], an: juste ? date.getUTCFullYear() : 0,
   }).filter(([k, v]) => v || ['n', 'q', 'court', 't', 'lieu'].includes(k)));
-  return { bien, manques, refus, photos: images.map(i => ({ url: i.url, vue: nu(i.caption) || VUES[i.category] || '' })), ordre: b.homeOrder || 99, date: b.publishedAt || b.createdAt || '' };
+  return { bien, manques, refus, photos: images.map(i => ({ url: i.url, largeur: i.width || 0, hauteur: i.height || 0, vue: nu(i.caption) || VUES[i.category] || '' })), ordre: b.homeOrder || 99, date: b.publishedAt || b.createdAt || '' };
 }
 
 /** Une vente pour « Nos dernières ventes » : quartier, bien, mois. */

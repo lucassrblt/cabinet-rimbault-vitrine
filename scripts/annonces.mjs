@@ -6,18 +6,14 @@
 // Au moindre doute (API en panne, réponse vide), le script s'arrête sans rien changer : la fabrication échoue et le site en ligne reste tel quel.
 import fs from 'node:fs';
 import path from 'node:path';
-import { assemble, empreinte, essaie, lireApi, nomPhoto } from './lire.mjs';
+import { absente, assemble, empreinte, essaie, lireApi, nomPhoto, separe } from './lire.mjs';
 import { reduire } from './reduire.mjs';
 
 const RACINE = process.env.ANNONCES_DOSSIER || process.cwd(), va = (...p) => path.join(RACINE, ...p);
 const SORTIE = va('src/donnees/annonces.json'), PHOTOS = va('public/photos/biens'), CACHE = va('.next/cache/annonces'); // .next/cache est gardé d'une fabrication à l'autre par l'hébergeur
-const EN_LIGNE = ['DISPONIBLE', 'SOUS_OFFRE', 'SOUS_COMPROMIS'];
 const ouvre = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
-function lireFichier(f) {
-  const biens = JSON.parse(fs.readFileSync(f, 'utf8')).map(x => x.bien).filter(b => b.isPublished);
-  return { biens: biens.filter(b => EN_LIGNE.includes(b.status)), vendus: biens.filter(b => b.status === 'VENDU') };
-}
+const lireFichier = f => separe(JSON.parse(fs.readFileSync(f, 'utf8')).map(x => x.bien).filter(b => b.isPublished));
 
 const fichier = process.env.ANNONCES_FICHIER, lus = fichier ? lireFichier(fichier) : await lireApi();
 const NEUVES = `${PHOTOS}-neuves`; fs.rmSync(NEUVES, { recursive: true, force: true }); fs.mkdirSync(NEUVES, { recursive: true });
@@ -26,7 +22,7 @@ const NEUVES = `${PHOTOS}-neuves`; fs.rmSync(NEUVES, { recursive: true, force: t
 async function photo(id, { url }) {
   const garde = path.join(CACHE, 'photos', empreinte(url)), fiche = path.join(garde, 'taille.json');
   if (!ouvre(fiche)) {
-    const r = await essaie(url); if (r.status >= 400 && r.status < 500) return null; if (!r.ok) throw Error(`Photo illisible (${r.status})`);
+    const r = await essaie(url); if (absente(r)) return null; if (!r.ok) throw Error(`Photo illisible (${r.status})`);
     fs.mkdirSync(garde, { recursive: true });
     fs.writeFileSync(fiche, JSON.stringify(await reduire(Buffer.from(await r.arrayBuffer()), l => path.join(garde, `${l}.webp`))));
   }
