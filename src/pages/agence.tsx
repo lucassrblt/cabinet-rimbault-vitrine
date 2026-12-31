@@ -43,11 +43,11 @@ export default function Agence(habillage: Habillage) {
           <ol>
             <li>
               <h3>Vous nous appelez</h3>
-              <p>Vous nous parlez de votre bien, de vos délais et de votre projet.</p>
+              <p>Vous nous parlez de votre bien, de vos délais et de votre projet. Nous convenons d’un rendez-vous pour en discuter ensemble.</p>
             </li>
             <li>
               <h3>Nous visitons votre bien</h3>
-              <p>L’étage, la luminosité, l’emplacement, l’état de l’immeuble&nbsp;: tout ce qu’un calcul en ligne ne voit pas.</p>
+              <p>L’étage, la luminosité, l’emplacement, l’état, etc.&nbsp;: tout ce qu’un calcul en ligne ne voit pas.</p>
             </li>
             <li>
               <h3>Vous recevez notre avis de valeur</h3>
@@ -55,11 +55,11 @@ export default function Agence(habillage: Habillage) {
             </li>
             <li>
               <h3>Nous convenons du prix ensemble</h3>
-              <p>Une fois d’accord, nous signons le mandat de vente.</p>
+              <p>Une fois d’accord, nous signons le mandat.</p>
             </li>
             <li>
               <h3>Nous publions l’annonce</h3>
-              <p>Dans notre vitrine, sur ce site et sur les grands portails.</p>
+              <p>Nous l’élaborons ensemble, puis nous la publions dans notre vitrine, sur ce site et sur les grands portails.</p>
             </li>
             <li>
               <h3>Nous organisons les visites</h3>
@@ -67,7 +67,7 @@ export default function Agence(habillage: Habillage) {
             </li>
             <li>
               <h3>Vous signez chez le notaire</h3>
-              <p>Nous sommes à vos côtés et nous suivons la vente jusqu’au bout.</p>
+              <p>Nous sommes à vos côtés et nous suivons la vente jusqu’à la signature définitive.</p>
             </li>
           </ol>
           <div className="actions"><a className="btn" href="/estimer">Faire estimer votre bien</a></div>
