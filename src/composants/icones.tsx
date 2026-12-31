@@ -1,4 +1,4 @@
-// L'icône du site : les initiales du logo de l'en-tête (Red Hat Display, graisse 800, resserrement -0,03 em), en tracés.
+// L'icône du site : le logo de l'en-tête, « Cabinet Rimbault » (Red Hat Display, graisse 800, resserrement -0,03 em), grenat sur blanc cassé, en tracés.
 // Une icône modifiée doit changer de version ici : les navigateurs gardent longtemps l'ancienne.
 const V = '?v=2';
 export const ICONES = (
