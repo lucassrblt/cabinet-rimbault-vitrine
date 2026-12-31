@@ -11,32 +11,28 @@
 .ligne{padding-top:clamp(140px,14vw,230px)}.ligne h2{max-width:14ch}
 .ligne ol{list-style:none;margin:clamp(120px,10vw,160px) 0 0;padding:0;display:grid;gap:clamp(20px,2vw,34px)}
 .ligne li{width:calc(50% - 60px);text-align:right;justify-self:start}.ligne li:nth-child(even){width:auto;margin-left:calc(50% + 60px);text-align:left}
-.ligne h3,.bareme h3{font-size:clamp(26px,2.4vw,38px);font-weight:700;letter-spacing:-.04em}.ligne li p{margin-top:8px;font-size:18px;color:var(--doux);max-width:34ch}.ligne li:nth-child(odd) p{margin-left:auto}
-.ligne .actions{margin:34px 0 0 calc(50% + 60px)}.fil .arret{fill:var(--blanc);stroke:var(--grenat);stroke-width:5;r:0;transition:r .45s cubic-bezier(.2,1.4,.4,1)}.fil .arret.vu{r:13px}
+.ligne h3,.bareme h3{font-size:clamp(26px,2.4vw,38px);font-weight:700;letter-spacing:-.04em}.ligne li p{margin-top:8px;font-size:18px;color:var(--doux);max-width:34ch;text-wrap:pretty}.ligne li:nth-child(odd) p{margin-left:auto}
+.ligne .actions{margin-top:34px;width:calc(50% - 60px);justify-content:flex-end}.fil .arret{fill:var(--blanc);stroke:var(--grenat);stroke-width:5;r:0;transition:r .45s cubic-bezier(.2,1.4,.4,1)}.fil .arret.vu{r:13px}
 /* Honoraires */
 .honoraires{background:var(--creme);margin-top:clamp(150px,14vw,230px);padding-block:clamp(90px,9vw,150px)}.honoraires .intro{margin-top:20px;font-size:21px;max-width:44ch;color:#5a3f43}
-.calcul{margin-top:clamp(40px,4vw,70px);display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(50px,8vw,140px);align-items:start}.calcul label{font-size:21px;font-weight:600}.calcul .prix{font-size:clamp(50px,6.4vw,112px);font-weight:800;letter-spacing:-.055em;line-height:1.05;color:var(--encre);font-variant-numeric:tabular-nums;margin-top:4px;display:block}
-.calcul p{font-size:21px;font-weight:600;line-height:1.55}.calcul p b{display:block;margin-top:4px;font-size:clamp(50px,6.4vw,112px);font-weight:800;letter-spacing:-.055em;line-height:1.05;color:var(--grenat);font-variant-numeric:tabular-nums}
-.calcul input{appearance:none;width:100%;height:44px;margin:10px 0;background:linear-gradient(90deg,var(--grenat) var(--v),#2b121699 var(--v)) center/100% 5px no-repeat;cursor:pointer}
-.calcul input::-webkit-slider-thumb{appearance:none;width:34px;height:34px;border-radius:50%;background:var(--grenat);border:0}.calcul input::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--grenat);border:0}
 .bareme{display:grid;grid-template-columns:1fr 1fr;gap:50px clamp(50px,8vw,140px);margin-top:clamp(60px,6vw,100px)}.bareme p{margin-top:8px;color:#5a3f43}.bareme dl{display:block;margin:22px 0 0}
-.bareme dl div{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-top:1.5px solid #2b121626;transition:background .25s}.bareme dt{font-size:18px;font-weight:500;letter-spacing:0;line-height:1.4;color:#5a3f43}.bareme dd{margin:0;font-weight:700;color:var(--encre);text-align:right;line-height:1.4;max-width:22ch}.bareme .ici{background:var(--blanc);border-radius:10px;padding-inline:14px;margin-inline:-14px}.bareme .ici dt{font-weight:700;color:var(--encre)}#tranches dd{white-space:nowrap;flex-shrink:0}
+.bareme dl div{display:flex;justify-content:space-between;gap:24px;padding:14px 0;border-top:1.5px solid #2b121626}.bareme dt{font-size:18px;font-weight:500;letter-spacing:0;line-height:1.4;color:#5a3f43}.bareme dd{margin:0;font-weight:700;color:var(--encre);text-align:right;line-height:1.4;max-width:22ch}#tranches dd{white-space:nowrap;flex-shrink:0}
 .paroles{padding-top:clamp(110px,11vw,190px)}.paroles .grande{margin-top:clamp(40px,4.4vw,76px)}.paroles blockquote{font-size:clamp(22px,1.9vw,32px);font-weight:600;line-height:1.32;letter-spacing:-.025em;text-wrap:pretty}.paroles .grande blockquote{font-size:clamp(33px,4.3vw,76px);font-weight:700;line-height:1.08;letter-spacing:-.048em;color:var(--grenat)}
 .paroles>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(50px,8vw,140px);margin-top:clamp(110px,10vw,170px);padding-right:clamp(0px,3vw,50px)}.paroles figcaption{margin-top:18px;color:var(--doux)}.google{margin-top:50px;font-size:19px}.google b{color:var(--grenat);font-weight:800}
 .agence .fin{min-height:0;margin-top:clamp(120px,12vw,200px)}.agence .contact{margin-top:0}
 @media(max-width:860px){.qui,.bareme,.paroles>div{grid-template-columns:1fr}.qui p{font-size:19px}.paroles>div{gap:54px;margin-top:90px}
-.ligne h2{max-width:none}.ligne li,.ligne li:nth-child(even){width:auto;margin-left:12px;text-align:left}.ligne li:nth-child(odd) p{margin-left:0}.ligne ol{gap:34px;margin-top:56px}.ligne .actions{margin-left:12px}.fil .arret{stroke-width:4}.fil .arret.vu{r:9px}.bareme dl div{gap:16px}}
+.ligne h2{max-width:none}.ligne li,.ligne li:nth-child(even){width:auto;margin-left:12px;text-align:left}.ligne li:nth-child(odd) p{margin-left:0}.ligne ol{gap:34px;margin-top:56px}.ligne .actions{width:auto;margin-left:12px;justify-content:start}.fil .arret{stroke-width:4}.fil .arret.vu{r:9px}.bareme dl div{gap:16px}}
 .contact p .lien{display:inline-block;padding-block:8px}
 
 /* Sans trait ici : la photo se dévoile une fois, à l'arrivée */
 .facade{animation:devoile 1.2s cubic-bezier(.3,.7,.1,1) both}@keyframes devoile{from{clip-path:inset(0 0 100% 0 round 36px)}to{clip-path:inset(0 0 0 0 round 36px)}}
 .calme .facade{animation:none}
-.contact form h3{font-size:clamp(28px,2.6vw,42px);font-weight:700;letter-spacing:-.04em}.calcul .actions{margin-top:26px}
+.contact form h3{font-size:clamp(28px,2.6vw,42px);font-weight:700;letter-spacing:-.04em}
 
 /* Relecture : messages sous les champs, alignements, survols */
 .agence form{align-items:start}.faute{display:block;font-size:16px;font-weight:600;color:#ffb4a2}.faute:not(:empty){margin-top:8px}
 .agence main .lien:hover{text-decoration-thickness:2.5px}
-@media(max-width:860px){.calcul{grid-template-columns:1fr;gap:26px}.tete-agence .actions{gap:8px}.tete-agence .btn{padding:0 18px;font-size:16px}.agence .pied .lien{display:inline-block;padding-block:9px}}
+@media(max-width:860px){.tete-agence .actions{gap:8px}.tete-agence .btn{padding:0 18px;font-size:16px}.agence .pied .lien{display:inline-block;padding-block:9px}}
 @media(max-width:1180px){.agence form{grid-template-columns:1fr}}
 
 @media(max-width:860px){.tete-agence{grid-template:"titre" "photo" "texte" "heures"/1fr;padding-top:92px}.tete-agence h1{font-size:44px}.tete-agence .texte{display:contents}.tete-agence p{grid-area:texte;font-size:19px;margin-top:26px}.tete-agence dl{margin-top:22px}.tete-agence .actions{grid-row:5;margin-top:24px}.facade{--f:4px;margin-top:28px}.facade img{aspect-ratio:5/4;object-position:50% 71%}}

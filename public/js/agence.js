@@ -1,15 +1,4 @@
 {
-// Barème du 16 janvier 2026 : prix maximal de la tranche, forfait en euros ou taux en %
-const TRANCHES = [[53000, 4000], [100000, 5000], [250000, 5, 1], [700000, 4.5, 1], [Infinity, 3.5, 1]];
-const regle = $('#prix');
-function calcule() {
-  const p = +regle.value, i = TRANCHES.findIndex(t => p <= t[0]), [, v, taux] = TRANCHES[i];
-  $('#dit').textContent = euros(p); regle.style.setProperty('--v', (p - regle.min) / (regle.max - regle.min) * 100 + '%'); regle.setAttribute('aria-valuetext', euros(p));
-  $('#part').innerHTML = taux ? `Nos honoraires, au maximum <b>${euros(Math.round(p * v / 100))}</b>` : `Nos honoraires, au forfait <b>${euros(v)}</b>`;
-  $$('#tranches div').forEach((d, k) => d.classList.toggle('ici', k === i));
-}
-regle.oninput = calcule; calcule();
-
 // Le trait ne sert ici qu'aux étapes : il entre sous leur titre et s'arrête à la signature
 const main = $('main'), chemin = $('.fil .p'), details = $('#details'), tete = $('header'), ligne = $('.ligne');
 let table = [], total = 0, arrets = [], vise = 0, vu = 0;

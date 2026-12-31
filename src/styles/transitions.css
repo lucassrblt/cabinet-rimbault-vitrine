@@ -63,7 +63,6 @@ header,.barre{transition-duration:var(--pose);transition-timing-function:var(--f
 .autres article a[data-part] .voir{color:var(--grenat)}
 fieldset label span,.scene fieldset label span{transition:background-color var(--pas),color var(--pas),box-shadow var(--pas),scale var(--vif) ease-out}.scene fieldset svg{transition:stroke var(--pas)}
 @media(any-hover:hover){.fin fieldset label:hover :not(:checked)+span{background:#ecdfcb26}}
-.calcul input::-webkit-slider-thumb{transition:scale var(--vif) ease-out}.calcul input:active::-webkit-slider-thumb{scale:1.12}
 .ch input,.ch textarea{transition:box-shadow var(--pas)}
 :focus-visible{animation:foyer var(--vif) ease-out}@keyframes foyer{from{outline-offset:0}}
 
