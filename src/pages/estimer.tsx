@@ -57,7 +57,7 @@ export default function Estimer(habillage: Habillage) {
         </section>
         <section className="temoin">
           <figure><blockquote>«&nbsp;Monsieur Rimbault, nous a accompagné dans le cadre de la vente de notre appartement à Colombes. Excellent professionnel, à l'écoute de ses clients, patient, efficace, discret et très respectueux de sa clientèle. Nous le recommandons vivement&nbsp;!&nbsp;»</blockquote><figcaption><b>Pour une vente</b><br />Guillaume C., août 2024</figcaption></figure>
-          <p><a className="lien" href="/agence#etapes">Vendre avec nous, étape par étape</a><a className="lien" href="/agence#honoraires">Calculer nos honoraires</a></p>
+          <p><a className="lien" href="/agence#etapes">Vendre avec nous, étape par étape</a><a className="lien" href="/agence#honoraires">Voir nos honoraires</a></p>
         </section>
         <section className="bas"><Pied /></section>
       </main>
