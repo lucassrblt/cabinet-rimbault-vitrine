@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AGENCE, SITE } from '../donnees/site';
 import type { Habillage } from '../habillage';
 import { Entete } from './Entete';
+import { ICONES } from './icones';
 
 type Props = { page: string; titre: string; description?: string; image?: string; donnees?: object[]; horsIndex?: boolean; habillage: Habillage; donneesPage?: string; children: ReactNode };
 
@@ -17,7 +18,7 @@ export function Page({ page, titre, description, image = '/photos/devanture-ia-n
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <meta name="theme-color" content="#fcf9f4" />
         {horsIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={SITE + page} />}
-        <link rel="icon" href="/maintenance/icone.svg" type="image/svg+xml" />
+        {ICONES}
         <link rel="preload" href="/polices/red-hat-display-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
         <meta property="og:type" content="website" /><meta property="og:locale" content="fr_FR" /><meta property="og:site_name" content="Cabinet Rimbault" />
         <meta property="og:title" content={titre} />{description && <meta property="og:description" content={description} />}
