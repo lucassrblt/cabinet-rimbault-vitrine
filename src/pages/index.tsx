@@ -18,7 +18,7 @@ export default function Accueil(habillage: Habillage) {
       <main>
         <svg className="fil" id="fil" aria-hidden="true"><g id="details" /><path className="p" /></svg>
         <section className="tete" id="contenu">
-          <div><h1>Votre agence de quartier à Asnières, depuis 2009</h1><p>Nous vous recevons au 117 boulevard Voltaire, du mardi au samedi, pour acheter, vendre ou louer à Asnières et dans ses environs.</p><div className="actions"><a className="btn" href="#biens">Voir nos biens</a><a className="btn trait" href="/estimer">Faire estimer votre bien</a></div><a className="lien note" href="https://www.google.com/search?q=cabinet+rimbault+asnieres+avis" target="_blank" rel="noopener"><b>4,9/5</b>, d’après 35 avis Google</a></div>
+          <div><h1>Votre agence de quartier à Asnières, depuis 2009</h1><p>Située au 117 boulevard Voltaire, notre agence vous accompagne dans tous vos projets immobiliers&nbsp;: estimation, vente, achat et location de biens à Asnières-sur-Seine et ses environs.</p><div className="actions"><a className="btn" href="#biens">Voir nos biens</a><a className="btn trait" href="/estimer">Faire estimer votre bien</a></div><a className="lien note" href="https://www.google.com/search?q=cabinet+rimbault+asnieres+avis" target="_blank" rel="noopener"><b>4,9/5</b>, d’après 35 avis Google</a></div>
           <div className="ph" data-fil="d"><Photo nom="bien1" alt="Séjour" place="tete" vite /></div>
         </section>
         <section className="titre" id="biens">
@@ -43,7 +43,7 @@ export default function Accueil(habillage: Habillage) {
         </section>
         <section className="rue" id="cabinet">
           <h2>Notre agence, au 117 boulevard Voltaire</h2>
-          <p className="intro">Créée en 2009, notre agence vous reçoit à cette adresse depuis 2012.</p>
+          <p className="intro">Nous sommes à vos côtés depuis 2009 pour réaliser vos projets.</p>
           <div className="place" data-fil="rue" />
           <dl>
             <div><dt>Un seul interlocuteur</dt><dd>De votre premier appel à la signature.</dd></div>
