@@ -49,7 +49,7 @@ export default function Estimer(habillage: Habillage) {
           <div className="ph"><Photo nom="bien12" alt="" place="moitie" /></div>
           <div>
             <h2>Nous venons voir votre bien</h2>
-            <p>L’étage, la lumière, l’état de l’immeuble&nbsp;: un calcul en ligne ne les voit pas.</p>
+            <p>L’étage, la lumière, l’état, etc.&nbsp;: un calcul en ligne ne les voit pas.</p>
             <dl>
               <div><dt>Avant la visite</dt><dd>Nous vous rappelons pour fixer un rendez-vous. Dans le cadre de votre projet de vente, nous vous indiquons les documents à nous communiquer selon la loi ALUR.</dd></div>
               <div><dt>Après la visite</dt><dd>Vous recevez notre avis de valeur. Délai&nbsp;: 48&nbsp;h après la visite.</dd></div>
