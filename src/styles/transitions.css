@@ -1,0 +1,91 @@
+/* Passages et réactions, pour tout le site. À charger après les autres feuilles.
+   Trois durées, deux courbes, un seul sens : ce qui arrive monte, ce qui repart redescend. */
+:root{--vif:.14s;--pas:.28s;--pose:.42s;--fluide:cubic-bezier(.2,.7,.1,1);--part:cubic-bezier(.4,0,.8,.4);
+  --lent:3.6} /* vitesse du passage entre les pages, choisie par Lucas le 30/12/2026 : 1 = une demi-seconde, 3.6 = 1,8 seconde */
+
+/* ---------- 1. Entre les pages ---------- */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+header{view-transition-name:entete}
+.barre{view-transition-name:barre}
+::view-transition{background:#fcf9f4}
+::view-transition-group(*){animation-duration:calc(var(--pose)*var(--lent));animation-timing-function:var(--fluide)}
+/* L'en-tête reste en place : seul le lien de la page en cours change. Il descend s'il était caché */
+::view-transition-group(entete){z-index:3}
+::view-transition-old(entete),::view-transition-new(entete){animation-duration:calc(var(--pas)*var(--lent));height:auto}
+::view-transition-new(entete):only-child{animation:entete-vient calc(var(--pose)*var(--lent)) var(--fluide) both}
+::view-transition-old(entete):only-child{animation:entete-part calc(var(--pas)*var(--lent)) var(--part) both}
+@keyframes entete-vient{from{translate:0 -100%}}@keyframes entete-part{to{translate:0 -100%}}
+::view-transition-group(barre){z-index:2}
+::view-transition-new(barre):only-child{animation:barre-vient calc(var(--pose)*var(--lent)) var(--fluide) both}
+::view-transition-old(barre):only-child{animation:barre-vient calc(var(--pas)*var(--lent)) var(--part) reverse both}
+@keyframes barre-vient{from{translate:0 100%}}
+
+/* Le fondu : l'ancienne page s'efface vite, la nouvelle se pose en montant de quelques pixels */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-old(root){animation:sort calc(var(--vif)*var(--lent)) ease-out both}
+::view-transition-new(root){animation:entre calc(var(--pose)*var(--lent)) var(--fluide) calc(.08s*var(--lent)) both}
+@keyframes sort{to{opacity:0;translate:0 calc(var(--sens,1)*-8px)}}
+@keyframes entre{from{opacity:0;translate:0 calc(var(--sens,1)*20px)}}
+html[data-sens=retour]{--sens:-1}
+html[data-ici]{--lent:1} /* retour entre deux sections d'une même page : court */
+
+/* Repli sans View Transitions : même fondu, sur le contenu seul, l'en-tête ne bouge pas. Les classes viennent de transitions.js */
+.part main{opacity:0;transition:opacity .2s ease-out}
+.entre main{animation:entre calc(var(--pose)*var(--lent)) var(--fluide) both}
+
+/* À l'arrivée sur une ancre ou au retour, l'en-tête reste visible jusqu'au premier défilement */
+header,.barre{transition-duration:var(--pose);transition-timing-function:var(--fluide)}
+.arrivee header{translate:none;transition:none}
+
+/* ---------- 2. Chargement ---------- */
+.ph{background:var(--creme)} /* jamais de trou blanc à la place d'une photo */
+.ph img{transition:opacity var(--pose) ease-out,scale var(--pose) var(--fluide)}
+.ph img.attend{opacity:0}
+
+/* ---------- 3. Boutons, liens, cartes, pastilles ---------- */
+.btn,.vues .nb,dialog button,.ouvre{--plein:var(--profond);--fond:var(--grenat)}
+.btn.creme{--plein:#fff;--fond:var(--creme)}.btn.trait{--plein:var(--encre);--fond:#0000}.vues .nb{--plein:var(--grenat);--fond:var(--blanc)}dialog button{--plein:#fff;--fond:var(--creme)}.ouvre{--plein:#e0cfb5;--fond:var(--creme)}
+/* Au survol, la couleur monte dans le bouton ; l'état final est celui d'avant. Le fond est reposé en entier, car base.css le réécrit au survol */
+.btn,.btn.creme,.btn.trait,.vues .nb,dialog button,.ouvre{background:linear-gradient(var(--plein),var(--plein)) 50% 100%/100% 0 no-repeat var(--fond);transition:background-size var(--pas) var(--fluide),color var(--vif),scale var(--vif) ease-out,opacity var(--pas)}
+.btn:hover,.btn.creme:hover,.btn.trait:hover,.vues button:hover .nb,dialog button:hover,.ouvre:hover{background:linear-gradient(var(--plein),var(--plein)) 50% 100%/100% 0 no-repeat var(--fond)}
+@media(any-hover:hover){.btn:hover,.btn.creme:hover,.btn.trait:hover,.vues button:hover .nb,dialog button:hover,.ouvre:hover{background-size:100% 100%}}
+.btn.btn.btn[data-part]{background-size:100% 100%}.btn.trait[data-part]{color:var(--blanc)}
+@media not (any-hover:hover){.btn.trait:hover:not([data-part]){color:inherit}}
+.btn:active,.btn[data-part],dialog button:active,.ouvre:active,fieldset label span:active{scale:.97}
+[data-part]{cursor:progress}
+
+.lien,.pied nav a,.voir,.retour{transition:color var(--pas),text-decoration-color var(--pas),text-decoration-thickness var(--vif)}
+.lien:hover{text-decoration-thickness:2.5px}.lien:active,.pied nav a:active,.menu a:active,header>b a:active{opacity:.6}
+.menu a{transition:background-size var(--pas) var(--fluide),color var(--pas)}
+.paire h2 a,.autres h3,.texte nav a{transition:color var(--pas)}
+@media(any-hover:hover){.autres article a:hover h3{color:var(--grenat)}.paire:has(.ph a:hover,h2 a:hover,.actions a.trait:hover) .ph img{scale:1.04}}
+.autres article a:active .ph img,.paire .ph a:active img{scale:1.015}
+.autres article a[data-part] .voir{color:var(--grenat)}
+fieldset label span,.scene fieldset label span{transition:background-color var(--pas),color var(--pas),box-shadow var(--pas),scale var(--vif) ease-out}.scene fieldset svg{transition:stroke var(--pas)}
+@media(any-hover:hover){.fin fieldset label:hover :not(:checked)+span{background:#ecdfcb26}}
+.calcul input::-webkit-slider-thumb{transition:scale var(--vif) ease-out}.calcul input:active::-webkit-slider-thumb{scale:1.12}
+.ch input,.ch textarea{transition:box-shadow var(--pas)}
+:focus-visible{animation:foyer var(--vif) ease-out}@keyframes foyer{from{outline-offset:0}}
+
+/* ---------- 4. Ce qui s'ouvre dans la page ---------- */
+@keyframes pose{from{opacity:0;translate:0 14px}}
+.merci{animation:pose var(--pose) var(--fluide)}
+.contact form:not([hidden]).revient,.scene form.revient{animation:pose var(--pose) var(--fluide)}
+.faute:not(:empty),.etat:not(:empty),#adresse.ch:not([hidden]){animation:pose var(--pas) var(--fluide)}
+.deplie{transition:grid-template-rows .8s var(--fluide),opacity var(--pose) .1s} /* .8s gardé : estimer.js attend 820 ms avant de recadrer */
+@media(max-width:860px){
+  /* Le menu se déroule depuis l'en-tête, sur fond plein : les deux textes ne se mélangent jamais */
+  header .menu{clip-path:inset(0 0 100% 0);transition:clip-path var(--pas) var(--fluide),display var(--pas) allow-discrete}
+  header .menu.ouvert{clip-path:inset(0)}@starting-style{header .menu.ouvert{clip-path:inset(0 0 100% 0)}}
+  .part-menu main,.part-menu .barre{visibility:hidden} /* cachés sous le menu : la page suivante arrive par-dessus lui seul */
+  header .menu.ouvert>*{animation:pose var(--pose) var(--fluide) both}.menu.ouvert>:nth-child(2){animation-delay:.03s}.menu.ouvert>:nth-child(3){animation-delay:.06s}.menu.ouvert>:nth-child(4){animation-delay:.09s}.menu.ouvert>:nth-child(5){animation-delay:.12s}
+}
+dialog{opacity:0;transition:opacity var(--pas) ease-out,display var(--pas) allow-discrete,overlay var(--pas) allow-discrete}
+dialog[open]{opacity:1}@starting-style{dialog[open]{opacity:0}}
+dialog[open]>img{animation:grandit var(--pose) var(--fluide)}@keyframes grandit{from{scale:.97}}
+dialog>img{grid-area:1/1;width:100%;height:100%}dialog>div{grid-row:2}
+
+/* ---------- 5. Moins d'animations : tout est immédiat ---------- */
+.calme,.calme *,.calme *::before,.calme *::after{animation:none!important;transition:none!important}
+.calme .btn:active,.calme .btn[data-part],.calme fieldset label span:active{scale:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

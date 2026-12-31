@@ -1,0 +1,9 @@
+/* Bien vendu, loué ou retiré, et page introuvable */
+.vendu .haut-bien strong{color:var(--encre);font-size:clamp(30px,2.8vw,46px);line-height:1.1}.vendu .haut-bien .hon{font-size:19px;max-width:34ch}.vendu .haut-bien .actions{display:flex}
+.vendu .etat-bien{background:var(--grenat);color:var(--blanc)}
+.une-photo{padding-top:58px}.une-photo .ph{height:min(62vh,660px);animation:devoile 1.2s cubic-bezier(.3,.7,.1,1) both}@keyframes devoile{from{clip-path:inset(0 0 100% 0 round 36px)}to{clip-path:inset(0 0 0 0 round 36px)}}.calme .une-photo .ph{animation:none}
+.invite-vente{margin:clamp(110px,11vw,190px) var(--m) 0;padding:clamp(34px,6vw,100px);display:grid;grid-template-columns:1.2fr 1fr;gap:26px clamp(40px,6vw,110px);align-items:center;background:var(--creme);border-radius:48px}
+.invite-vente h2{font-size:clamp(40px,4.6vw,82px);max-width:12ch}.invite-vente p{font-size:21px;max-width:34ch}
+.perdue{padding-top:clamp(130px,12vw,210px)}.perdue h1{max-width:10ch}.perdue p{margin-top:26px;font-size:21px;color:var(--doux);max-width:38ch}.perdue .tel-perdu{margin-top:30px}
+.introuvable .autres{padding-top:clamp(100px,10vw,170px)}
+@media(max-width:860px){.une-photo{padding-top:36px}.une-photo .ph{height:62vw}.invite-vente{grid-template-columns:1fr;margin-inline:14px;border-radius:34px;padding:34px 26px}.invite-vente p{font-size:19px}.perdue{padding-top:100px}.perdue p{font-size:19px;margin-top:18px}.perdue .btn{padding:0 18px;font-size:16px}}
