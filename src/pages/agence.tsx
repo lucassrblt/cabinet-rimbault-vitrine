@@ -78,7 +78,7 @@ export default function Agence(habillage: Habillage) {
           <div className="bareme">
             <div>
               <h3>Pour une vente</h3>
-              <p>À la charge du vendeur ou de l’acquéreur, selon le mandat. Un seul taux s’applique&nbsp;: celui de la tranche du prix de vente. Quand l’acquéreur paie, nos annonces l’indiquent en pourcentage du prix hors honoraires&nbsp;: le chiffre est donc un peu plus élevé, pour le même montant.</p>
+              <p>À la charge du vendeur ou de l’acquéreur, selon le mandat.</p>
               <dl id="tranches">{TRANCHES.map(([max, v, taux], i) => { const min = i && euros(TRANCHES[i - 1][0]); return <div key={i}><dt>{!i ? `Jusqu’à ${euros(max)}` : max === Infinity ? `Au-delà de ${min}` : `De ${euros(TRANCHES[i - 1][0] + 1)} à ${euros(max)}`}</dt><dd>{taux ? `${String(v).replace('.', ',')} % maximum` : `Forfait de ${euros(v)}`}</dd></div>; })}</dl>
             </div>
             <div>
