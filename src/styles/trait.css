@@ -98,7 +98,7 @@ header .menu{display:none;position:absolute;inset:100% 0 auto;margin:0;padding:1
 .autres article .desc{margin-top:12px;color:var(--encre);max-width:42ch}.autres article strong{display:block;margin-top:14px;color:var(--grenat);font-size:28px;letter-spacing:-.03em}.autres article .hon{font-size:16px;margin-top:4px;color:var(--encre);max-width:46ch}
 .cherche{align-self:center}.cherche h3{font-size:clamp(28px,2.6vw,42px);font-weight:700;letter-spacing:-.04em;max-width:14ch}.cherche p{margin-top:14px;font-size:19px;color:var(--doux);max-width:32ch}
 @media(max-width:860px){.autres:has(.cherche){grid-template-columns:1fr;gap:64px}.tete-autres h2{max-width:none}}
-.autres article .exclu{margin:22px 6px 0 0}.autres article .exclu~h3{margin-top:10px}.ex{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:var(--doux)}.paire .exclu{margin-right:6px}
+.autres article .exclu{margin:22px 6px 0 0}.autres article .exclu~h3{margin-top:10px}.paire .exclu{margin-right:6px}
 .autres .cherche .btn,.autres .tete-autres .btn{width:auto}
 .autres article strong{margin-top:8px}.autres article .pres{margin-top:12px}.autres article .desc{margin-top:4px}
 /* Titre et locations en haut, deux cartes alignées dessous ; au téléphone, les locations viennent après les cartes */

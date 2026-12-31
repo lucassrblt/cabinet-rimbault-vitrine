@@ -43,3 +43,5 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 .haut-bien .taille{font-size:clamp(24px,2.2vw,36px)}.haut-bien .taille+.d{margin-top:4px}.haut-bien h1{font-size:clamp(44px,5.8vw,102px);text-wrap:balance}
 /* Un montant ne dépasse jamais sa ligne */
 .faits dl dd{min-width:min-content}
+/* Texte d'annonce repris tel quel : plus petit qu'une phrase d'accroche */
+.resume p.long{font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.55;letter-spacing:0;max-width:62ch}
