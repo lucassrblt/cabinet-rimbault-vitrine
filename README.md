@@ -22,13 +22,17 @@ Mur fermé, rien n'est indexé par Google.
 
 `scripts/annonces.mjs` lit l'API de l'agence à chaque fabrication, réduit les photos et écrit `src/donnees/annonces.json` et `public/photos/biens/`. Ces deux chemins ne vont **jamais** dans le dépôt, qui est public.
 
-- `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur, pour la fabrication. La clé n'entre dans aucune page.
+- `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur, pour la fabrication **et** pour les fonctions (formulaires). La clé n'entre dans aucune page.
 - `ANNONCES_FICHIER=<export.json>` : lit un export de la base à la place, pour travailler sans l'API.
 - API en panne, clé refusée ou aucune annonce : la fabrication échoue et le site en ligne reste tel quel.
 - Un bien modifié dans l'admin apparaît à la fabrication suivante.
 - Ouvrir une fiche de l'API ajoute une vue à son compteur : une fiche inchangée depuis moins d'un jour n'est pas relue.
 - Un champ vide est calculé ou masqué. La fabrication écrit ce qui manque, bien par bien.
 - « Vendus par notre agence » s'affiche à partir de trois ventes réelles.
+
+## Les formulaires
+
+Tous passent par `src/pages/api/demande.ts`, qui garde la clé et transmet à l'API de l'agence : `evaluation` pour une estimation, `contact` pour le reste. L'API enregistre la demande dans l'admin, puis écrit à l'agence. L'adresse de réception se règle là-bas (`AGENCY_NOTIFICATION_EMAIL`, sinon les réglages de l'admin), jamais ici. Si l'API ne répond pas, le visiteur est invité à appeler.
 
 ## Où changer quoi
 
@@ -38,5 +42,5 @@ Mur fermé, rien n'est indexé par Google.
 
 ## Avant l'ouverture
 
-- Les formulaires n'envoient rien : ils affichent un message.
+- Envoyer une vraie demande depuis chaque formulaire et vérifier que l'e-mail arrive à l'agence.
 - Remplacer les textes « à compléter », et les photos provisoires `bien1` et `bien12` (accueil, estimation).

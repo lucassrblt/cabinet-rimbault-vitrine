@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import http from 'node:http';
 import { after, describe, test } from 'node:test';
 
 const serveurs = [];
@@ -15,7 +16,7 @@ after(() => serveurs.forEach(p => p.kill()));
 const { annonces: BIENS, ventes: VENTES } = JSON.parse(readFileSync('src/donnees/annonces.json', 'utf8')), FICHES = BIENS.map(b => `/${b.id}`), PHOTO = `/photos/${BIENS[0].ph[0]}-480.webp`;
 const JETON = 'jeton-d-essai', pages = ['/', '/biens', '/agence', '/estimer', '/mentions-legales', '/confidentialite', ...FICHES];
 const EXEMPLES = ['maison-becon', '3-pieces-mairie', '2-pieces-quais', '3-pieces-flachat', 'studio-quatre-routes', 'location-2-pieces', 'location-studio-meuble'].map(e => `/exemple-${e}`); // les annonces inventées d'avant
-const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '//biens', '/%62iens', '/BIENS'];
+const prive = [...pages.slice(0, 8), PHOTO, '/inconnue', '/a/b/c', '/maintenance', '/maintenance/', '/maintenance/autre.jpg', '/js/base.js', '/js/bien.js?v=1', '/photos/bien1-800.webp', '/polices/red-hat-display-latin.woff2', '/sitemap.xml', '/index.json', '/_next/data/x/index.json', '/_next/image?url=%2Fphotos%2Fbien1-800.webp&w=640&q=75', '/index.html', '/api/demande', '//biens', '/%62iens', '/BIENS'];
 const muree = t => t.includes('<h1>Site en cours de développement</h1>') && !t.includes(BIENS[0].id);
 
 describe('site', { concurrency: true, timeout: 90000 }, () => {
@@ -59,6 +60,20 @@ test('mur ouvert : les vrais biens partout, indexés', async () => {
   assert.doesNotMatch(fiche, /name="robots"/); assert.match(fiche, /"@type":"RealEstateListing"/); assert(fiche.includes(`"price":${BIENS[0].p},`));
   const plan = await (await va('/sitemap.xml')).text(); assert.match(plan, /fr\/biens</); assert.doesNotMatch(plan, /exemple/); for (const u of FICHES) assert(plan.includes(`fr${u}<`), u);
   assert.match(await (await va('/robots.txt')).text(), /Allow: \/\n\nSitemap/);
+});
+test('formulaires : la demande arrive à l’API, la clé reste au serveur', async () => {
+  const recues = []; let code = 201;
+  const api = http.createServer((q, r) => { let t = ''; q.on('data', d => { t += d; }).on('end', () => { recues.push({ u: q.url, clef: q.headers['x-api-key'], ...JSON.parse(t) }); r.statusCode = code; r.end('{"success":true}'); }); });
+  await new Promise(ok => api.listen(0, '127.0.0.1', ok)); api.unref();
+  const va = await lance(4806, { MAINTENANCE_MODE: 'off', PUBLIC_API_URL: `http://127.0.0.1:${api.address().port}`, PUBLIC_API_KEY: 'cle-d-essai' }), mur = await lance(4807, { PUBLIC_API_URL: `http://127.0.0.1:${api.address().port}`, PUBLIC_API_KEY: 'cle-d-essai' });
+  const envoie = (corps, h = {}, f = va) => f('/api/demande', { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(corps) }), P = { nom: 'Essai', joindre: 'essai@example.com', website: '' };
+  let r = await envoie({ ...P, projet: 'visiter', bien: '00.001', message: 'Samedi', page: '/x' }); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ok: true });
+  assert.equal(recues[0].u, '/api/public/contact'); assert.equal(recues[0].clef, 'cle-d-essai'); assert.equal(recues[0].subject, 'BIEN_SALE'); assert.equal(recues[0].propertyReference, '00.001'); assert.deepEqual(recues[0].contact, { name: 'Essai', email: 'essai@example.com', message: 'Samedi' });
+  await envoie({ nom: 'Essai', joindre: '01 02 03 04 05', projet: 'estimation', type: 'commerce', adresse: '1 rue Fausse' }); assert.equal(recues[1].u, '/api/public/evaluation'); assert.equal(recues[1].propertyType, 'LOCAL_COMMERCIAL'); assert.equal(recues[1].phone, '01 02 03 04 05');
+  for (const [projet, sujet] of [['bailleur', 'MISE_EN_LOCATION'], ['recherche', 'RECHERCHE'], ['louer', 'BIEN_RENT'], ['', 'OTHER'], ['constructor', 'OTHER']]) { await envoie({ ...P, projet }); assert.equal(recues.at(-1).subject, sujet, projet); }
+  const n = recues.length; for (const [c, h] of [[{ ...P, nom: ' ' }], [{ ...P, joindre: '' }], [{ ...P, projet: 'estimation' }], [P, { 'sec-fetch-site': 'cross-site' }], [P, { 'content-type': 'text/plain' }]]) assert.equal((await envoie(c, h)).status, 400);
+  assert.equal((await va('/api/demande')).status, 405); assert.doesNotMatch(await (await envoie(P, {}, mur)).text(), /"ok"/); assert.equal(recues.length, n, 'rien ne part');
+  code = 500; r = await envoie(P); assert.equal(r.status, 502); assert.doesNotMatch(await r.text(), /cle-d-essai|127\.0/);
 });
 test('aucun code ne garde un exemple, une clé ou l’adresse de la base', () => {
   const fichiers = d => readdirSync(d, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => `${f.parentPath}/${f.name}`);

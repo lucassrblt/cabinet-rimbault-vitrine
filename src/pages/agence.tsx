@@ -111,11 +111,11 @@ export default function Agence(habillage: Habillage) {
               <p>Le lundi, sur rendez-vous<br />Du mardi au vendredi, de 9 h à 19 h<br />Le samedi, de 9 h à 18 h</p>
               <p><a className="lien" href="https://www.google.com/maps/dir/?api=1&amp;destination=117+boulevard+Voltaire+92600+Asnieres-sur-Seine" target="_blank" rel="noopener">Voir l’itinéraire</a><br /><a className="lien" href="tel:+33173645610">01 73 64 56 10</a></p>
             </div>
-            <form id="ecrire" noValidate>
+            <form id="ecrire" noValidate><input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
               <h3 className="grand">Ou écrivez-nous</h3>
-              <label className="ch">Votre nom<input name="nom" autoComplete="name" required /></label>
+              <label className="ch">Votre nom<input name="nom" autoComplete="name" maxLength={80} required /></label>
               <label className="ch">Votre téléphone ou votre e-mail<input name="joindre" required /></label>
-              <label className="ch grand">Votre message<textarea name="message" rows={4} /></label>
+              <label className="ch grand">Votre message<textarea name="message" rows={4} maxLength={2000} /></label>
               <p className="grand usage">Nous vous répondons sous 48 h ouvrées. Vos informations servent uniquement à traiter votre demande.{' '}<a className="lien" href="/confidentialite">En savoir plus</a></p>
               <div className="grand envoi">
                 <button className="btn creme">Envoyer votre message</button>
