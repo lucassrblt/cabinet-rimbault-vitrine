@@ -3,6 +3,7 @@ import { Pied } from '../composants/Pied';
 import { Photo } from '../composants/Photo';
 import { Carte, Classe, legende, Pastilles, Taille, Titre } from '../composants/Bien';
 import { LISTE, VENTES } from '../donnees/biens';
+import { AVIS_GOOGLE } from '../donnees/site';
 import { type Habillage, habille } from '../habillage';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
@@ -18,7 +19,7 @@ export default function Accueil(habillage: Habillage) {
       <main>
         <svg className="fil" id="fil" aria-hidden="true"><g id="details" /><path className="p" /></svg>
         <section className="tete" id="contenu">
-          <div><h1>Votre agence de quartier à Asnières, depuis 2009</h1><p>Située au 117 boulevard Voltaire, notre agence vous accompagne dans tous vos projets immobiliers&nbsp;: estimation, vente, achat et location de biens à Asnières-sur-Seine et ses environs.</p><div className="actions"><a className="btn" href="#biens">Voir nos biens</a><a className="btn trait" href="/estimer">Faire estimer votre bien</a></div><a className="lien note" href="https://www.google.com/search?q=cabinet+rimbault+asnieres+avis" target="_blank" rel="noopener"><b>4,9/5</b>, d’après 35 avis Google</a></div>
+          <div><h1>Votre agence de quartier à Asnières, depuis 2009</h1><p>Située au 117 boulevard Voltaire, notre agence vous accompagne dans tous vos projets immobiliers&nbsp;: estimation, vente, achat et location de biens à Asnières-sur-Seine et ses environs.</p><div className="actions"><a className="btn" href="#biens">Voir nos biens</a><a className="btn trait" href="/estimer">Faire estimer votre bien</a></div><a className="lien note" href={AVIS_GOOGLE} target="_blank" rel="noopener"><b>4,9/5</b>, d’après 35 avis Google</a></div>
           <div className="ph" data-fil="d"><Photo nom="bien1" alt="Séjour" place="tete" vite /></div>
         </section>
         <section className="titre" id="biens">
@@ -61,7 +62,7 @@ export default function Accueil(habillage: Habillage) {
           <figure data-fil="d" data-marge="44"><blockquote>«&nbsp;Monsieur Rimbault, nous a accompagné dans le cadre de la vente de notre appartement à Colombes. Excellent professionnel, à l'écoute de ses clients, patient, efficace, discret et très respectueux de sa clientèle. Nous le recommandons vivement&nbsp;!&nbsp;»</blockquote><figcaption><b>Pour une vente</b><br />Guillaume C., août 2024</figcaption></figure>
           <figure data-fil="g" data-marge="44"><blockquote>«&nbsp;Nous recommandons vivement le Cabinet Rimbault, qui depuis 10 ans nous aide avec la mise en location de notre appartement. Monsieur Rimbault est réactif et toujours à l'écoute en vue de satisfaire ses clients.&nbsp;»</blockquote><figcaption><b>Pour une location</b><br />Valerie G., mars 2023</figcaption></figure>
         </section>
-        <section className="tous fin-avis"><a className="btn trait" href="https://www.google.com/search?q=cabinet+rimbault+asnieres+avis" target="_blank" rel="noopener">Lire tous les avis sur Google</a></section>
+        <section className="tous fin-avis"><a className="btn trait" href={AVIS_GOOGLE} target="_blank" rel="noopener">Lire tous les avis sur Google</a></section>
         {VENTES.length > 0 && <section className="vendus" id="vendus" data-fil="bord">
           <h2>Vendus par notre agence</h2>
           <ul>{VENTES.map(([q, t, m], i) => <li key={i}><b>{q}</b><span>{t}</span><span>{m}</span></li>)}</ul>

@@ -1,4 +1,6 @@
 export const SITE = 'https://cabinet-rimbault.fr';
+// Ouvre directement la liste des avis : « si » désigne la fiche Google de l'agence. Sans lui, Google affiche une recherche ordinaire
+export const AVIS_GOOGLE = 'https://www.google.com/search?q=cabinet+rimbault+asnieres+avis&si=AE1YtOqiKPb2pdLXAi8quZ9vbH4aVq_aX8-3H9iFBLpRNK95c0_W1CgCBKbyYmfosU3YMAA2f29I-bcFlY1pNVHgqvy1MEPTFTcB8TscVFYYC2DLRm01CW4%3D';
 
 // Données structurées : ce que Google lit sur l'agence
 const horaires = (dayOfWeek: string[], closes: string) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek, opens: '09:00', closes });
