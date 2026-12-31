@@ -71,7 +71,7 @@ export default function Accueil(habillage: Habillage) {
           <div className="bloc" data-fil="g" data-marge="0" data-cheminee=".7">
             <h2>Vous louez votre bien&nbsp;?</h2>
             <div>
-              <p>Nous trouvons votre locataire : annonce, visites, étude des dossiers et bail.</p>
+              <p>Nous trouvons votre locataire&nbsp;: annonce, visites, étude des dossiers et signature du bail.</p>
               <p>Honoraires du propriétaire&nbsp;: 8,5&nbsp;% du loyer annuel hors charges.{' '}<a className="lien" href="/agence#honoraires">Voir le barème</a></p>
               <p>Notre agence n’assure pas la gestion locative.</p>
               <div className="actions"><a className="btn" href="#contact" data-projet="bailleur" data-message="Je souhaite mettre mon bien en location.">Parler de votre location</a></div>
