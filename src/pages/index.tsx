@@ -2,17 +2,17 @@ import { Page } from '../composants/Page';
 import { Pied } from '../composants/Pied';
 import { Photo } from '../composants/Photo';
 import { Carte, Classe, legende, Pastilles, Taille, Titre } from '../composants/Bien';
-import { LISTE, VENTES } from '../donnees/biens';
+import type { Bien } from '../donnees/biens';
+import { FRAICHEUR, lire } from '../donnees/direct';
 import { AVIS_GOOGLE } from '../donnees/site';
 import { type Habillage, habille } from '../habillage';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
-export const getStaticProps = () => ({ props: habille('trait-fin', [], 'trait') });
+export const getStaticProps = async () => { const { liste, ventes } = await lire(); return { props: { ...habille('trait-fin', [], 'trait'), liste, ventes }, revalidate: FRAICHEUR }; };
 
-// Trois biens mis en avant, deux autres, puis un lien vers la liste complète
-const UNE = LISTE.slice(0, 3), AUTRES = LISTE.slice(3, 5), LOUER = LISTE.filter(b => b.loc).length;
-
-export default function Accueil(habillage: Habillage) {
+export default function Accueil({ liste: LISTE, ventes: VENTES, ...habillage }: Habillage & { liste: Bien[]; ventes: string[][] }) {
+  // Trois biens mis en avant, deux autres, puis un lien vers la liste complète
+  const UNE = LISTE.slice(0, 3), AUTRES = LISTE.slice(3, 5), LOUER = LISTE.filter(b => b.loc).length;
   return (
     <Page page="/" habillage={habillage} titre="Agence immobilière à Asnières-sur-Seine, Cabinet Rimbault"
       description="Acheter, vendre ou louer à Asnières-sur-Seine avec une agence de quartier ouverte depuis 2009, au 117 boulevard Voltaire. Honoraires affichés, avis de valeur gratuit.">

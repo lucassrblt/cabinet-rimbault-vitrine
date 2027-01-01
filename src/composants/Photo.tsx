@@ -1,9 +1,12 @@
-import biens from '../donnees/annonces.json';
+import { largeurs } from '../donnees/largeurs.mjs';
 import site from '../donnees/photos.json';
 
-const tailles = { ...site, ...biens.tailles };
-
-export const taille = (nom: string) => (tailles as Record<string, { largeurs: number[]; l: number; h: number }>)[nom];
+type Taille = { largeurs: number[]; l: number; h: number };
+// La taille d'une photo de bien est dans son nom : biens/<page>-<empreinte>-1800x1200
+export function taille(nom: string): Taille {
+  const [, l, h] = nom.match(/^biens\/.*-(\d+)x(\d+)$/) || [];
+  return l ? { largeurs: largeurs(+l), l: +l, h: +h } : (site as Record<string, Taille>)[nom];
+}
 export const adresse = (nom: string, max = 1800) => `/photos/${nom}-${taille(nom).largeurs.filter(l => l <= max).at(-1)}.webp`;
 const jeu = (nom: string) => taille(nom).largeurs.map(l => `/photos/${nom}-${l}.webp ${l}w`).join(', ');
 

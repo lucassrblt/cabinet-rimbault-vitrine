@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Lu pendant la fabrication seulement (getStaticProps). Les styles et le script de passage sont écrits dans la page :
+// Lu par getStaticProps, à la fabrication puis chaque fois qu'une page est refaite. Les styles et le script de passage sont écrits dans la page :
 // rien ne retarde le premier affichage. Les autres scripts portent leur empreinte et restent un an dans le navigateur.
 export type Habillage = { corps: string; bien?: string; styles: string; passages: string; scripts: string[] };
 const style = (f: string) => readFileSync(join(process.cwd(), 'src/styles', f), 'utf8');

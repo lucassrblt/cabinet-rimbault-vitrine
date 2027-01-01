@@ -3,13 +3,20 @@ import { Classe, legende, Pastilles, Taille, Titre } from '../composants/Bien';
 import { Page } from '../composants/Page';
 import { adresse, Photo, taille } from '../composants/Photo';
 import { Pied } from '../composants/Pied';
-import { type Bien, euros, LISTE, nombre } from '../donnees/biens';
+import { type Bien, euros, nombre } from '../donnees/biens';
+import { FRAICHEUR, lire } from '../donnees/direct';
 import { AGENCE, filAriane, SITE } from '../donnees/site';
 import { type Habillage, habille } from '../habillage';
+import { adressePossible } from '../../scripts/traduire.mjs';
 
 export const config: object = { unstable_runtimeJS: false }; // page sans React chez le visiteur : HTML et petits scripts de public/js
-export const getStaticPaths = () => ({ paths: LISTE.map(b => ({ params: { bien: b.id } })), fallback: false });
-export const getStaticProps = ({ params }: { params: { bien: string } }) => ({ props: { ...habille('fiche trait-fin', ['bien'], 'bien'), bien: params.bien } });
+// Un bien ajouté depuis la fabrication a sa page à la première visite ; un bien retiré répond 404
+export const getStaticPaths = async () => ({ paths: (await lire()).liste.map(b => ({ params: { bien: b.id } })), fallback: 'blocking' });
+export async function getStaticProps({ params: { bien } }: { params: { bien: string } }) {
+  if (!adressePossible(bien)) return { notFound: true, revalidate: 3600 }; // cette page 404 montre deux biens : elle ne doit pas vieillir
+  const { liste } = await lire();
+  return liste.some(b => b.id === bien) ? { props: { ...habille('fiche trait-fin', ['bien'], 'bien'), bien, liste }, revalidate: FRAICHEUR } : { notFound: true, revalidate: FRAICHEUR };
+}
 
 const Liste = ({ l }: { l: [string, string][] }) => <dl>{l.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
 const Echelle = ({ note, couleurs, clair }: { note: string; couleurs: string[]; clair: string }) => (
@@ -32,7 +39,7 @@ function annonce(b: Bien, description: string) {
   return { '@type': 'RealEstateListing', '@id': url, url, name: b.nom, description, image: b.ph.map(p => SITE + adresse(p, 1200)), mainEntity: lieu, offers: { '@type': 'Offer', price: b.p, priceCurrency: 'EUR', businessFunction: `http://purl.org/goodrelations/v1#${b.loc ? 'LeaseOut' : 'Sell'}`, seller: { '@id': AGENCE['@id'] }, itemOffered: lieu } };
 }
 
-export default function Fiche({ bien, ...habillage }: Habillage & { bien: string }) {
+export default function Fiche({ bien, liste: LISTE, ...habillage }: Habillage & { bien: string; liste: Bien[] }) {
   const B = LISTE.find(b => b.id === bien) as Bien, [en, kw, ge, co, min, max] = B.e, vente = B.loc ? 'à louer' : 'à vendre';
   // À voir aussi : les deux biens au prix le plus proche
   const proches = LISTE.filter(b => b !== B && !b.loc === !B.loc && b.type !== 'Boutique').sort((a, b) => Math.abs(a.p - B.p) - Math.abs(b.p - B.p)).slice(0, 2);

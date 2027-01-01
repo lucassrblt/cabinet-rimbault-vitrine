@@ -1,6 +1,6 @@
 # Site du Cabinet Rimbault
 
-Next.js léger : les pages sont des composants React rendus à la fabrication, sans React envoyé au visiteur. Les animations sont de petits scripts dans `public/js`.
+Next.js léger : les pages sont des composants React rendus sur le serveur, sans React envoyé au visiteur. Les animations sont de petits scripts dans `public/js`.
 
 ```bash
 npm install
@@ -20,14 +20,21 @@ Mur fermé, rien n'est indexé par Google.
 
 ## Les biens
 
-`scripts/annonces.mjs` lit l'API de l'agence à chaque fabrication, réduit les photos et écrit `src/donnees/annonces.json` et `public/photos/biens/`. Ces deux chemins ne vont **jamais** dans le dépôt, qui est public.
+Le site lit l'API de l'agence **en direct** : une modification de l'admin apparaît sans fabrication.
 
-- `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur, pour la fabrication **et** pour les fonctions (formulaires). La clé n'entre dans aucune page.
+- L'admin appelle `/api/actualiser` après chaque enregistrement (`SITE_REFRESH_TOKEN`, le même jeton des deux côtés) : le site relit l'API et refait ses pages en quelques secondes. Le mur laisse passer cette adresse, que le jeton protège.
+- Sans cet appel, une page de plus d'une minute est refaite quand on la visite : ce visiteur voit encore l'ancienne, le suivant la nouvelle.
+- `src/donnees/direct.ts` lit, `scripts/lire.mjs` et `scripts/traduire.mjs` portent les règles. L'admin les recopie dans `src/lib/site-rules.ts` : changer les deux ensemble.
+- API en panne, lente ou vide : les pages déjà faites restent en ligne.
+- Lire l'API ainsi (`?full=true`) n'ajoute pas de vue au compteur des biens.
+- Retirer une photo ou un bien l'enlève aussitôt des pages. L'adresse directe d'une photo, elle, peut répondre encore : sept jours si elle a été ajoutée depuis la dernière fabrication, sinon jusqu'à la suivante. Pour un retrait complet et immédiat, relancer une mise en ligne chez l'hébergeur.
+- Photos : réduites et sans position GPS, à la fabrication, ou par `src/pages/api/photo.ts` pour celles ajoutées depuis. L'original et son adresse ne sortent jamais.
+
+La fabrication lit aussi l'API (`scripts/annonces.mjs`) pour les pages du premier affichage. Elle écrit `src/donnees/annonces.json` et `public/photos/biens/`, qui ne vont **jamais** dans le dépôt, qui est public.
+
+- `PUBLIC_API_URL` et `PUBLIC_API_KEY` : à régler chez l'hébergeur. La clé n'entre dans aucune page.
 - `ANNONCES_FICHIER=<export.json>` : lit un export de la base à la place, pour travailler sans l'API.
 - API en panne, clé refusée ou aucune annonce : la fabrication échoue et le site en ligne reste tel quel.
-- Un bien modifié dans l'admin apparaît à la fabrication suivante. L'agent la lance avec « Mettre le site à jour » : l'admin appelle un lien de fabrication (« build hook ») de l'hébergeur.
-- `public/mise-a-jour.json`, écrit à chaque fabrication, ne contient que la date des annonces. L'admin le lit pour dire si le site est à jour : il passe donc le mur.
-- Ouvrir une fiche de l'API ajoute une vue à son compteur : une fiche inchangée depuis moins d'un jour n'est pas relue.
 - Un champ vide est calculé ou masqué. La fabrication écrit ce qui manque, bien par bien.
 - « Nos dernières ventes » s'affiche à partir de trois ventes réelles.
 
