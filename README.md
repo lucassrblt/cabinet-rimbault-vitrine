@@ -22,12 +22,11 @@ Mur fermé, rien n'est indexé par Google.
 
 Le site lit l'API de l'agence **en direct** : une modification de l'admin apparaît sans fabrication.
 
-- L'admin appelle `/api/actualiser` après chaque enregistrement (`SITE_REFRESH_TOKEN`, le même jeton des deux côtés) : le site relit l'API et refait ses pages en quelques secondes. Le mur laisse passer cette adresse, que le jeton protège.
-- Sans cet appel, une page de plus d'une minute est refaite quand on la visite : ce visiteur voit encore l'ancienne, le suivant la nouvelle.
+- Une page de plus d'une minute est refaite quand on la visite. Cette visite montre encore l'ancienne version, parfois la suivante aussi (le cache de l'hébergeur se renouvelle après celui du site) : recharger une ou deux fois. Une page que personne n'ouvre garde son ancienne version jusque-là.
 - `src/donnees/direct.ts` lit, `scripts/lire.mjs` et `scripts/traduire.mjs` portent les règles. L'admin les recopie dans `src/lib/site-rules.ts` : changer les deux ensemble.
 - API en panne, lente ou vide : les pages déjà faites restent en ligne.
 - Lire l'API ainsi (`?full=true`) n'ajoute pas de vue au compteur des biens.
-- Retirer une photo ou un bien l'enlève aussitôt des pages. L'adresse directe d'une photo, elle, peut répondre encore : sept jours si elle a été ajoutée depuis la dernière fabrication, sinon jusqu'à la suivante. Pour un retrait complet et immédiat, relancer une mise en ligne chez l'hébergeur.
+- Retirer une photo ou un bien l'enlève des pages avec le même délai. L'adresse directe d'une photo, elle, peut répondre encore : sept jours si elle a été ajoutée depuis la dernière fabrication, sinon jusqu'à la suivante. Pour un retrait complet et immédiat, relancer une mise en ligne chez l'hébergeur.
 - Photos : réduites et sans position GPS, à la fabrication, ou par `src/pages/api/photo.ts` pour celles ajoutées depuis. L'original et son adresse ne sortent jamais.
 
 La fabrication lit aussi l'API (`scripts/annonces.mjs`) pour les pages du premier affichage. Elle écrit `src/donnees/annonces.json` et `public/photos/biens/`, qui ne vont **jamais** dans le dépôt, qui est public.

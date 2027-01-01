@@ -5,7 +5,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 //   ?preview=<jeton>       pose un cookie de 30 jours et montre le site (MAINTENANCE_BYPASS_TOKEN). Sans jeton réglé, personne n'entre.
 // Pas de `matcher` : sans lui, Next appelle ce fichier pour chaque requête, y compris public/ et _next/.
 const COOKIE = 'site-preview';
-const PASSENT = new Set([...['host-grotesk.woff2', 'newsreader.woff2', 'devanture.jpg'].map(f => `/maintenance/${f}`), '/favicon.ico', '/icon.svg', '/apple-touch-icon.png', '/api/actualiser']); // fichiers de la page de maintenance, icône du site, et l'adresse que l'admin appelle (protégée par son propre jeton)
+const PASSENT = new Set([...['host-grotesk.woff2', 'newsreader.woff2', 'devanture.jpg'].map(f => `/maintenance/${f}`), '/favicon.ico', '/icon.svg', '/apple-touch-icon.png']); // fichiers de la page de maintenance et icône du site
 const texte = (corps: string) => new NextResponse(corps, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export function proxy(request: NextRequest) {

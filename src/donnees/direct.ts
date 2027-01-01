@@ -3,7 +3,7 @@ import fige from './annonces.json'; // écrit par scripts/annonces.mjs à la fab
 import { type Annonce, type Bien, completer } from './biens';
 
 // Les annonces, lues dans l'API pendant que le site est en ligne. À n'appeler que côté serveur : la clé et l'adresse des photos d'origine n'en sortent pas.
-//   Une page est refaite quand l'admin prévient le site (src/pages/api/actualiser.ts), sinon à la première visite passé FRAICHEUR.
+//   Une page est refaite à la première visite passé FRAICHEUR.
 //   Si la lecture échoue, `lire` échoue aussi : Next garde alors la dernière page réussie.
 export const FRAICHEUR = 60; // en secondes
 export type Donnees = { liste: Bien[]; ventes: string[][]; sources: Map<string, string> }; // sources : nom d'une photo sur le site, adresse de l'original
@@ -50,8 +50,8 @@ export function lire(): Promise<Donnees> {
   lecture.promesse.catch(e => console.error(`Annonces non relues, le site garde les dernières connues : ${e.message}`)); // un échec est retenu dix secondes aussi : l'API en panne n'est pas harcelée
   return lecture.promesse;
 }
-/** Force la prochaine lecture à interroger l'API. */
-export const relire = () => { memoire.lecture = undefined; return lire(); };
+/** Force la lecture à interroger l'API. */
+const relire = () => { memoire.lecture = undefined; return lire(); };
 /** Pour le plan du site, que Next ne garde pas lui-même. */
 export const lireOuDerniere = () => lire().catch(() => memoire.derniere || prepare(fige));
 /** L'adresse de l'original d'une photo en ligne ; null si aucune annonce ne la montre, undefined si l'API en panne empêche de le savoir. */
